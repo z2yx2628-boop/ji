@@ -1,0 +1,233 @@
+<view class="page-shell">
+  <image
+    class="page-background"
+    src="/assets/images/background-create.jpg"
+    mode="aspectFill"
+    aria-hidden="true"
+  />
+
+  <view class="page">
+    <view class="progress-row" aria-label="记录进度">
+      <view class="progress-item">
+        <text class="progress-num">1</text>
+        <text class="progress-text">选地标</text>
+      </view>
+      <view class="progress-line progress-line-active"></view>
+      <view class="progress-item progress-item-active">
+        <text class="progress-num">2</text>
+        <text class="progress-text">讲述</text>
+      </view>
+      <view class="progress-line"></view>
+      <view class="progress-item">
+        <text class="progress-num">3</text>
+        <text class="progress-text">保存</text>
+      </view>
+    </view>
+
+    <text class="page-title">讲述您的故事</text>
+    <text class="page-subtitle">当前地标：{{landmarkName || '未选择'}}</text>
+
+    <view class="section-card" wx:if="{{questions.length}}">
+      <text class="section-label">可以这样想起</text>
+      <view class="question-list">
+        <text
+          class="question-line"
+          wx:for="{{questions}}"
+          wx:key="*this"
+        >{{index + 1}}. {{item}}</text>
+      </view>
+    </view>
+
+    <view class="section-card">
+      <text class="section-label">讲述方式</text>
+      <text class="section-heading">选一种您顺手的方式</text>
+
+      <view class="mode-switch">
+        <view
+          class="mode-chip {{mode === 'text' ? 'mode-chip-active' : ''}}"
+          data-mode="text"
+          bindtap="switchMode"
+        >文字讲述</view>
+        <view
+          class="mode-chip {{mode === 'segment' ? 'mode-chip-active' : ''}}"
+          data-mode="segment"
+          bindtap="switchMode"
+        >分句录音</view>
+        <view
+          class="mode-chip {{mode === 'continuous' ? 'mode-chip-active' : ''}}"
+          data-mode="continuous"
+          bindtap="switchMode"
+        >连续录音</view>
+      </view>
+
+      <!-- 文字讲述 -->
+      <block wx:if="{{mode === 'text'}}">
+        <text class="muted-text mode-hint">直接写下来，也可以稍后再用录音补充。</text>
+        <textarea
+          class="story-input"
+          maxlength="2000"
+          placeholder="例如：我第一次去那里，是……"
+          value="{{rawText}}"
+          bindinput="onTextInput"
+          show-confirm-bar="{{false}}"
+        />
+      </block>
+
+      <!-- 分句录音 -->
+      <block wx:elif="{{mode === 'segment'}}">
+        <text class="muted-text mode-hint">点一下开始说，再说完点一下结束；系统会自动转成文字。</text>
+
+        <view
+          class="record-hold {{segmentRecording ? 'record-hold-active' : ''}} {{busy ? 'record-hold-busy' : ''}}"
+          bindtap="toggleSegmentRecord"
+          hover-class="record-hold-hover"
+          aria-role="button"
+          aria-label="{{segmentRecording ? '结束录音' : '开始录音'}}"
+        >
+          <text class="record-hold-title">
+            {{segmentStarting ? '正在准备麦克风…' : (busy ? '正在转写…' : (segmentRecording ? '录音中…再点一下结束' : '点一下开始说话'))}}
+          </text>
+          <text class="record-hold-sub">最长约 60 秒 · 一句一句讲</text>
+        </view>
+
+        <view class="segment-list" wx:if="{{segments.length}}">
+          <view
+            class="segment-item"
+            wx:for="{{segments}}"
+            wx:key="id"
+          >
+            <view class="segment-main">
+              <text class="segment-index">第 {{index + 1}} 句</text>
+              <text class="segment-text">{{item.text}}</text>
+            </view>
+            <view class="segment-actions">
+              <text
+                class="segment-action {{index === 0 ? 'is-disabled' : ''}}"
+                data-index="{{index}}"
+                bindtap="moveSegmentUp"
+              >上移</text>
+              <text
+                class="segment-action {{index === segments.length - 1 ? 'is-disabled' : ''}}"
+                data-index="{{index}}"
+                bindtap="moveSegmentDown"
+              >下移</text>
+              <text
+                class="segment-action danger"
+                data-index="{{index}}"
+                bindtap="removeSegment"
+              >删除</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="merged-box" wx:if="{{rawText}}">
+          <text class="section-label">合并后的文字</text>
+          <text class="merged-text">{{rawText}}</text>
+        </view>
+      </block>
+
+      <!-- 连续录音 -->
+      <block wx:else>
+        <text class="muted-text mode-hint">适合一口气讲完；最长约 5 分钟，接近上限会提醒。</text>
+
+        <view class="continuous-status">
+          <text class="continuous-time">{{continuousLabel}}</text>
+          <text class="continuous-hint" wx:if="{{continuousNearLimit}}">已接近 5 分钟上限</text>
+        </view>
+
+        <view class="continuous-actions">
+          <button
+            wx:if="{{continuousState === 'idle' || continuousState === 'finished'}}"
+            class="primary-button continuous-btn"
+            bindtap="startContinuous"
+            loading="{{busy}}"
+            disabled="{{busy}}"
+          >开始录音</button>
+
+          <block wx:elif="{{continuousState === 'recording'}}">
+            <button class="secondary-button continuous-btn" bindtap="pauseContinuous">暂停</button>
+            <button class="primary-button continuous-btn" bindtap="finishContinuous" loading="{{busy}}">结束并转写</button>
+          </block>
+
+          <block wx:elif="{{continuousState === 'paused'}}">
+            <button class="secondary-button continuous-btn" bindtap="resumeContinuous">继续</button>
+            <button class="primary-button continuous-btn" bindtap="finishContinuous" loading="{{busy}}">结束并转写</button>
+          </block>
+        </view>
+
+        <textarea
+          class="story-input"
+          maxlength="2000"
+          placeholder="转写结果会出现在这里，您可以直接修改"
+          value="{{rawText}}"
+          bindinput="onTextInput"
+          show-confirm-bar="{{false}}"
+        />
+      </block>
+    </view>
+
+    <view class="section-card">
+      <text class="section-label">拍照记录</text>
+      <text class="section-heading">可选，留一张当时的画面</text>
+
+      <view wx:if="{{photoDisplayUrl}}" class="photo-preview-wrap">
+        <image
+          class="photo-preview"
+          src="{{photoDisplayUrl}}"
+          mode="aspectFill"
+          bindtap="previewPhoto"
+          aria-label="查看照片"
+        />
+        <view class="photo-actions">
+          <button
+            class="secondary-button photo-action-btn"
+            bindtap="chooseStoryPhoto"
+            loading="{{photoUploading}}"
+            disabled="{{busy || photoUploading || segmentRecording || segmentStarting}}"
+          >换一张</button>
+          <button
+            class="secondary-button photo-action-btn"
+            bindtap="removeStoryPhoto"
+            disabled="{{busy || photoUploading || segmentRecording || segmentStarting}}"
+          >去掉照片</button>
+        </view>
+      </view>
+
+      <button
+        wx:else
+        class="photo-add-btn"
+        bindtap="chooseStoryPhoto"
+        loading="{{photoUploading}}"
+        disabled="{{busy || photoUploading || segmentRecording || segmentStarting}}"
+      >
+        <text class="photo-add-title">拍照或从相册选</text>
+        <text class="photo-add-hint">可拍现场、旧照或相关物件</text>
+      </button>
+    </view>
+
+    <view class="section-card" wx:if="{{polishedText}}">
+      <text class="section-label">整理后的文字</text>
+      <text class="section-heading">请您确认，不合适可以再改原文</text>
+      <text class="polished-text">{{polishedText}}</text>
+    </view>
+
+    <button
+      class="secondary-button {{rawText ? '' : 'primary-button-disabled'}}"
+      bindtap="polishText"
+      loading="{{polishing}}"
+      disabled="{{!rawText || polishing || busy}}"
+    >
+      AI 帮我整理一下
+    </button>
+
+    <button
+      class="primary-button {{rawText ? '' : 'primary-button-disabled'}}"
+      bindtap="goNext"
+      disabled="{{!rawText || busy}}"
+    >
+      下一步，预览记忆
+    </button>
+
+    <text class="safety-note">AI只整理表达，不会编造您没讲过的经历</text>
+  </view>
+</view>

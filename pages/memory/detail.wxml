@@ -1,0 +1,181 @@
+<view class="page-shell">
+  <image
+    wx:if="{{bgVisible}}"
+    class="page-background"
+    src="/assets/images/background-square.jpg"
+    mode="aspectFill"
+    aria-hidden="true"
+    binderror="onBgError"
+  />
+
+  <view class="page">
+    <app-nav title="记忆详情"></app-nav>
+
+    <view wx:if="{{loading}}" class="empty-state">
+      <text class="empty-title">正在打开记忆…</text>
+    </view>
+
+    <view wx:elif="{{error}}" class="empty-state">
+      <text class="empty-title">暂时无法查看</text>
+      <text class="empty-desc">{{error}}</text>
+      <button class="secondary-button" bindtap="goSquare">回到记忆广场</button>
+      <button class="secondary-button" bindtap="goHome">返回首页</button>
+    </view>
+
+    <block wx:else>
+      <view class="detail-card">
+        <view class="card-seal">
+          <text class="card-seal-text">忆</text>
+        </view>
+        <text class="detail-landmark">{{memory.landmark_name}}</text>
+        <text class="detail-nick">{{memory.user_nick_name || '京城讲述人'}}</text>
+
+        <view class="detail-meta-row">
+          <text class="detail-visibility {{memory.visibility === 'public' ? '' : 'is-private'}}">
+            {{memory.visibility === 'public' ? '已公开到记忆广场' : '仅自己和家人可见'}}
+          </text>
+          <text class="detail-decade" wx:if="{{decadeLabel}}">{{decadeLabel}}</text>
+        </view>
+
+        <text class="detail-quote" wx:if="{{goldenQuote}}">「{{goldenQuote}}」</text>
+
+        <image
+          wx:if="{{photoUrl}}"
+          class="detail-photo"
+          src="{{photoUrl}}"
+          mode="aspectFill"
+          bindtap="previewPhoto"
+          aria-label="查看记录照片"
+        />
+
+        <text class="detail-body">{{memory.polished_text || memory.raw_text}}</text>
+
+        <button
+          class="audio-button tts-button"
+          bindtap="toggleTts"
+          loading="{{ttsLoading}}"
+          disabled="{{ttsLoading}}"
+        >
+          {{ttsPlaying ? '暂停朗读' : '千问朗读整理稿'}}
+        </button>
+        <text class="muted-text tts-hint" wx:if="{{ttsHint}}">{{ttsHint}}</text>
+
+        <view class="detail-actions" wx:if="{{memory.visibility === 'public'}}">
+          <view
+            class="like-btn {{liked ? 'like-btn-active' : ''}}"
+            bindtap="toggleLike"
+            aria-role="button"
+            aria-label="点赞"
+          >
+            <text class="like-icon">{{liked ? '♥' : '♡'}}</text>
+            <text class="like-count">{{likeCount}}</text>
+            <text class="like-label">{{liked ? '已赞' : '点赞'}}</text>
+          </view>
+
+          <view
+            class="like-btn {{favorited ? 'like-btn-active' : ''}}"
+            bindtap="toggleFavorite"
+            aria-role="button"
+            aria-label="收藏"
+          >
+            <text class="like-icon">{{favorited ? '★' : '☆'}}</text>
+            <text class="like-count">{{favoriteCount}}</text>
+            <text class="like-label">{{favorited ? '已藏' : '收藏'}}</text>
+          </view>
+
+          <view
+            class="like-btn"
+            bindtap="copyShareText"
+            aria-role="button"
+            aria-label="复制分享文案"
+          >
+            <text class="like-icon">↗</text>
+            <text class="like-label">复制文案</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="section-card" wx:if="{{posterUrl}}">
+        <text class="section-label">记忆海报</text>
+        <text class="section-heading">可再次保存到相册分享</text>
+        <image
+          class="poster-image"
+          src="{{posterUrl}}"
+          mode="widthFix"
+          show-menu-by-longpress
+        />
+        <button
+          class="audio-button"
+          bindtap="savePosterToAlbum"
+          loading="{{posterSaving}}"
+        >
+          保存海报到相册
+        </button>
+      </view>
+
+      <view class="section-card" wx:if="{{audioUrl}}">
+        <text class="section-label">原声讲述</text>
+        <text class="section-heading">听听当时的声音</text>
+        <text class="muted-text" wx:if="{{audioHint}}">{{audioHint}}</text>
+        <button class="audio-button" bindtap="toggleAudio">
+          {{audioPlaying ? '暂停原声' : '播放原声'}}
+        </button>
+      </view>
+
+      <view class="section-card" wx:if="{{hasRawCompare}}">
+        <text class="section-label">原始讲述</text>
+        <text class="section-heading">始终保留，方便对照</text>
+        <text class="raw-text">{{memory.raw_text}}</text>
+      </view>
+
+      <view class="section-card" wx:if="{{memory.visibility === 'public'}}">
+        <text class="section-label">留言区</text>
+        <text class="section-heading">已有 {{commentCount}} 条留言</text>
+
+        <textarea
+          class="comment-input"
+          placeholder="写一句想对讲述人说的话"
+          maxlength="200"
+          value="{{commentText}}"
+          bindinput="onCommentInput"
+        />
+        <button
+          class="audio-button"
+          bindtap="submitComment"
+          loading="{{commentSubmitting}}"
+        >
+          发送留言
+        </button>
+
+        <view wx:if="{{commentLoading}}" class="muted-text">正在加载留言…</view>
+
+        <view
+          wx:for="{{comments}}"
+          wx:key="id"
+          class="comment-item"
+        >
+          <view class="comment-head">
+            <text class="comment-nick">{{item.nickName || '匿名用户'}}</text>
+            <text
+              wx:if="{{currentUserId && item.userId === currentUserId}}"
+              class="comment-delete"
+              data-id="{{item.id}}"
+              bindtap="deleteComment"
+            >删除</text>
+          </view>
+          <text class="comment-content">{{item.content}}</text>
+        </view>
+
+        <view wx:if="{{!commentLoading && !comments.length}}" class="muted-text">
+          还没有留言，来写一句吧
+        </view>
+      </view>
+
+      <text class="safety-note">内容为老人口述整理 · AI只整理，不编造 · 公益免费</text>
+
+      <button class="primary-button" bindtap="goCreate">继续记录新的记忆</button>
+      <button class="secondary-button" bindtap="goSquare">返回记忆广场</button>
+      <button class="secondary-button" bindtap="goHome">返回首页</button>
+    </block>
+  </view>
+</view>

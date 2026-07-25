@@ -1,0 +1,58 @@
+{
+  "pages": [
+    "pages/splash/splash",
+    "pages/index/index",
+    "pages/square/square",
+    "pages/create/step1-landmark",
+    "pages/create/edit-common",
+    "pages/create/step2-record",
+    "pages/create/step3-preview",
+    "pages/memory/detail",
+    "pages/profile/profile",
+    "pages/profile/favorites"
+  ],
+  "window": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "京忆城章",
+    "navigationBarBackgroundColor": "#F5F0E6",
+    "backgroundColor": "#F5F0E6",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#9A8574",
+    "selectedColor": "#8B4513",
+    "backgroundColor": "#F5F0E6",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/square/square",
+        "text": "记忆广场",
+        "iconPath": "assets/icons/observe.png",
+        "selectedIconPath": "assets/icons/observe-active.png"
+      },
+      {
+        "pagePath": "pages/create/step1-landmark",
+        "text": "记录记忆",
+        "iconPath": "assets/icons/add.png",
+        "selectedIconPath": "assets/icons/add-active.png"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的",
+        "iconPath": "assets/icons/user.png",
+        "selectedIconPath": "assets/icons/user-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents",
+  "permission": {
+    "scope.record": {
+      "desc": "用于录制您的口述记忆"
+    },
+    "scope.writePhotosAlbum": {
+      "desc": "用于将记忆海报保存到相册"
+    }
+  }
+}

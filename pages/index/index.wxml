@@ -1,0 +1,73 @@
+<view class="page-shell">
+  <image
+    class="page-background"
+    src="/assets/images/background-onboarding.jpg"
+    mode="aspectFill"
+    aria-hidden="true"
+  />
+  <view class="page-veil" aria-hidden="true"></view>
+
+  <view class="page page-onboarding">
+    <view class="hero">
+      <view class="brand-seal" aria-label="京忆城章">
+        <text class="seal-character">京</text>
+      </view>
+      <text class="title">京忆城章</text>
+      <text class="subtitle">把老北京的故事，慢慢讲给家人听</text>
+    </view>
+
+    <view class="identity-section">
+      <text class="section-title">您今天想怎样使用？</text>
+      <text class="section-hint">之后可在「我的」里修改</text>
+
+      <view class="role-list">
+        <view
+          wx:for="{{roles}}"
+          wx:key="id"
+          class="role-option {{selectedRole === item.id ? 'role-option-selected' : ''}}"
+          data-role="{{item.id}}"
+          bindtap="selectRole"
+          aria-role="button"
+          aria-label="{{item.title}}，{{item.description}}"
+        >
+          <view class="role-indicator">
+            <view class="indicator-dot" wx:if="{{selectedRole === item.id}}"></view>
+          </view>
+          <view class="role-copy">
+            <text class="role-title">{{item.title}}</text>
+            <text class="role-description">{{item.description}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="trust-line">
+      <text>AI 只整理，不编造 · 原文与录音会一直保留</text>
+    </view>
+
+    <view class="privacy-row">
+      <checkbox-group bindchange="onPrivacyChange">
+        <label class="privacy-label">
+          <checkbox
+            class="privacy-checkbox"
+            value="agree"
+            checked="{{privacyAgreed}}"
+            color="#8B4513"
+          />
+          <text class="privacy-text">我已阅读并同意</text>
+        </label>
+      </checkbox-group>
+      <text class="privacy-link" bindtap="showPrivacyNotice">隐私说明</text>
+    </view>
+
+    <button
+      class="primary-button {{selectedRole && privacyAgreed ? '' : 'primary-button-disabled'}}"
+      bindtap="startRecording"
+      aria-label="开始记录北京记忆"
+    >
+      {{selectedRole === 'visitor' ? '进入记忆广场' : '开始记录'}}
+    </button>
+
+    <text class="safety-note">新记忆默认仅自己可见</text>
+  </view>
+</view>

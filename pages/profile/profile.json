@@ -1,0 +1,8 @@
+{
+  "navigationStyle": "custom",
+  "navigationBarTitleText": "我的",
+  "backgroundColor": "#F5F0E6",
+  "usingComponents": {
+    "app-nav": "/components/app-nav/app-nav"
+  }
+}

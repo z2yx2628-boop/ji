@@ -1,0 +1,38 @@
+<view class="splash {{leaving ? 'splash-leaving' : ''}}">
+  <image
+    class="splash-art"
+    src="/assets/images/splash-beijing-memory.jpg"
+    mode="aspectFill"
+    aria-label="清晨的北京胡同与钟鼓楼水墨景色"
+  />
+
+  <view class="soft-light"></view>
+
+  <view class="splash-content">
+    <view class="brand-seal" aria-label="京">
+      <text class="seal-character">京</text>
+    </view>
+
+    <view class="brand-title" aria-label="京忆城章">
+      <text class="title-character character-one">京</text>
+      <text class="title-character character-two">忆</text>
+      <text class="title-character character-three">城</text>
+      <text class="title-character character-four">章</text>
+    </view>
+
+    <text class="brand-subtitle">让一座城的记忆，被听见</text>
+  </view>
+
+  <view class="entry-area {{readyToEnter ? 'entry-area-ready' : ''}}">
+    <text class="opening-note-text">一城旧事，等您开讲</text>
+    <button
+      class="enter-button"
+      bindtap="enterApp"
+      disabled="{{!readyToEnter}}"
+      hover-class="enter-button-hover"
+      aria-label="进入身份选择页面"
+    >
+      轻触进入
+    </button>
+  </view>
+</view>

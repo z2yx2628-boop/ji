@@ -1,0 +1,247 @@
+.detail-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 8rpx;
+  padding: 48rpx 36rpx 40rpx;
+  border: 2rpx solid #dfd3c4;
+  border-radius: 28rpx;
+  background: rgba(255, 253, 248, 0.94);
+  box-shadow: 0 14rpx 36rpx rgba(70, 48, 32, 0.08);
+  text-align: center;
+}
+
+.card-seal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 96rpx;
+  height: 96rpx;
+  margin-bottom: 24rpx;
+  border: 4rpx solid #8b4513;
+  border-radius: 20rpx;
+  background: #8b4513;
+  box-shadow: inset 0 0 0 6rpx #fffdf8;
+  transform: rotate(-2deg);
+}
+
+.card-seal-text {
+  color: #fffdf8;
+  font-family: STKaiti, KaiTi, serif;
+  font-size: 52rpx;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.detail-landmark {
+  color: #34271f;
+  font-family: STKaiti, KaiTi, serif;
+  font-size: 48rpx;
+  font-weight: 700;
+  letter-spacing: 4rpx;
+}
+
+.detail-nick {
+  margin-top: 12rpx;
+  color: #8b4513;
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.detail-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  margin-top: 14rpx;
+}
+
+.detail-visibility {
+  color: #2f7d59;
+  font-size: 26rpx;
+  font-weight: 700;
+}
+
+.detail-visibility.is-private {
+  color: #8b4513;
+}
+
+.detail-decade {
+  padding: 6rpx 16rpx;
+  border: 2rpx solid #e4d6c5;
+  border-radius: 12rpx;
+  background: #faf4eb;
+  color: #8b4513;
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.detail-quote {
+  margin-top: 24rpx;
+  width: 100%;
+  color: #8b4513;
+  font-family: STKaiti, KaiTi, serif;
+  font-size: 34rpx;
+  font-weight: 700;
+  line-height: 1.6;
+  text-align: left;
+}
+
+.detail-photo {
+  display: block;
+  width: 100%;
+  height: 320rpx;
+  margin-top: 24rpx;
+  border: 2rpx solid #dfd3c4;
+  border-radius: 20rpx;
+  background: #f5efe6;
+}
+
+.detail-body {
+  margin-top: 28rpx;
+  width: 100%;
+  color: #34271f;
+  font-size: 32rpx;
+  line-height: 1.75;
+  text-align: left;
+  white-space: pre-wrap;
+}
+
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16rpx;
+  width: 100%;
+  margin-top: 28rpx;
+}
+
+.like-btn {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  min-height: 72rpx;
+  padding: 12rpx 28rpx;
+  border: 2rpx solid #e4d6c5;
+  border-radius: 22rpx;
+  background: #fffaf3;
+}
+
+.like-btn-active {
+  border-color: #8b4513;
+  background: #fbf2e8;
+}
+
+.like-icon {
+  color: #8b4513;
+  font-size: 34rpx;
+  line-height: 1;
+}
+
+.like-count,
+.like-label {
+  color: #8b4513;
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.audio-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 88rpx;
+  margin-top: 22rpx;
+  overflow: hidden;
+  border: 3rpx solid rgba(139, 69, 19, 0.58);
+  border-radius: 22rpx 8rpx 26rpx 10rpx;
+  background:
+    linear-gradient(102deg, transparent 42%, rgba(139, 69, 19, 0.1) 43%, transparent 44.5%),
+    rgba(255, 253, 248, 0.55);
+  color: #8b4513;
+  font-family: STKaiti, KaiTi, serif;
+  font-size: 32rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+  box-shadow: inset 0 0 0 2rpx rgba(255, 253, 248, 0.3);
+  transform: rotate(0.25deg);
+}
+
+.tts-button {
+  margin-top: 28rpx;
+}
+
+.tts-hint {
+  display: block;
+  margin-top: 12rpx;
+  color: #9a8574;
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+
+.poster-image {
+  display: block;
+  width: 100%;
+  margin-top: 22rpx;
+  border: 2rpx solid #dfd3c4;
+  border-radius: 20rpx;
+  background: #fffdf8;
+}
+
+.raw-text {
+  display: block;
+  margin-top: 18rpx;
+  color: #4a3b30;
+  font-size: 30rpx;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.comment-input {
+  width: 100%;
+  min-height: 160rpx;
+  margin-top: 18rpx;
+  padding: 20rpx;
+  box-sizing: border-box;
+  border: 2rpx solid #dfd3c4;
+  border-radius: 18rpx;
+  background: #fffdf8;
+  color: #34271f;
+  font-size: 30rpx;
+  line-height: 1.6;
+}
+
+.comment-item {
+  margin-top: 20rpx;
+  padding: 20rpx;
+  border: 2rpx solid #efe4d6;
+  border-radius: 18rpx;
+  background: rgba(255, 250, 243, 0.9);
+}
+
+.comment-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10rpx;
+}
+
+.comment-nick {
+  color: #8b4513;
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.comment-delete {
+  color: #9a7f6a;
+  font-size: 26rpx;
+}
+
+.comment-content {
+  display: block;
+  color: #34271f;
+  font-size: 30rpx;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}

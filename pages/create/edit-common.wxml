@@ -1,0 +1,60 @@
+<view class="page-shell">
+  <image
+    class="page-background"
+    src="/assets/images/background-create.jpg"
+    mode="aspectFill"
+    aria-hidden="true"
+  />
+
+  <view class="page page-edit">
+    <text class="page-title">调整我的常用</text>
+    <text class="page-subtitle">点一下选中或取消，选好后按下方「保存」</text>
+
+    <view class="tip-card">
+      <text class="tip-line">1. 绿色「已选」会出现在常用里</text>
+      <text class="tip-line">2. 最多选 {{maxCount}} 个，够用就好</text>
+      <text class="tip-line">3. 也可到其他分类点地标后「加入常用」</text>
+    </view>
+
+    <view class="summary-row">
+      <text class="summary-text">已选 {{selectedCount}} / {{maxCount}}</text>
+      <text class="summary-reset" bindtap="resetDefaults">恢复默认</text>
+    </view>
+
+    <scroll-view class="list-scroll" scroll-y show-scrollbar="{{false}}">
+      <view wx:if="{{loading}}" class="empty-state">
+        <text class="empty-title">正在加载…</text>
+      </view>
+
+      <view wx:else class="landmark-list">
+        <view
+          wx:for="{{landmarks}}"
+          wx:key="id"
+          class="landmark-row {{item.selected ? 'landmark-row-selected' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="toggleLandmark"
+        >
+          <view class="row-seal">
+            <text class="row-seal-text">{{item.sealChar}}</text>
+          </view>
+          <view class="row-main">
+            <text class="row-name">{{item.name}}</text>
+            <text class="row-desc">{{item.shortDesc}}</text>
+          </view>
+          <view class="row-check {{item.selected ? 'row-check-on' : ''}}">
+            {{item.selected ? '已选' : '选择'}}
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+
+    <view class="bottom-bar">
+      <button class="secondary-button bar-btn" bindtap="goBack">取消</button>
+      <button
+        class="primary-button bar-btn {{selectedCount < 1 ? 'primary-button-disabled' : ''}}"
+        bindtap="saveAndBack"
+        disabled="{{selectedCount < 1}}"
+      >保存到常用</button>
+    </view>
+  </view>
+</view>

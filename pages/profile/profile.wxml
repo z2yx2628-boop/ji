@@ -1,0 +1,211 @@
+<view class="page-shell">
+  <image
+    class="page-background"
+    src="/assets/images/background-profile.jpg"
+    mode="aspectFill"
+    aria-hidden="true"
+  />
+  <view class="page-veil" aria-hidden="true"></view>
+
+  <view class="page page-profile {{fontClass}}">
+    <app-nav title="我的"></app-nav>
+
+    <!-- 未登录 -->
+    <block wx:if="{{!isLoggedIn}}">
+      <view class="identity">
+        <view class="seal">
+          <text class="seal-text">京</text>
+        </view>
+        <text class="identity-name">京忆城章</text>
+        <text class="identity-meta">登录后查看与管理您的记忆</text>
+      </view>
+
+      <view class="login-block">
+        <button
+          class="primary-button login-main"
+          bindtap="onWxLogin"
+          loading="{{loggingIn}}"
+          disabled="{{loggingIn}}"
+        >微信一键登录</button>
+        <button
+          class="ghost-button"
+          bindtap="onDemoLogin"
+          disabled="{{loggingIn}}"
+        >本地演示登录</button>
+      </view>
+    </block>
+
+    <!-- 已登录 -->
+    <block wx:else>
+      <view class="identity">
+        <view
+          class="avatar"
+          bindtap="onChangeAvatar"
+          aria-role="button"
+          aria-label="更换头像"
+        >
+          <image
+            wx:if="{{avatarDisplayUrl}}"
+            class="avatar-img"
+            src="{{avatarDisplayUrl}}"
+            mode="aspectFill"
+          />
+          <text wx:else class="avatar-text">{{avatarChar}}</text>
+          <view class="avatar-badge">换</view>
+        </view>
+        <text class="identity-name">{{userInfo.nick_name || '京城讲述人'}}</text>
+        <text class="identity-meta">{{roleLabel}} · 记忆 {{total}} 条</text>
+        <view class="stat-line" wx:if="{{total > 0}}">
+          <text>公开 {{publicCount}}</text>
+          <text class="stat-dot">·</text>
+          <text>私密 {{privateCount}}</text>
+        </view>
+        <text class="identity-edit" bindtap="startEditNick">编辑昵称</text>
+      </view>
+
+      <view wx:if="{{editingNick}}" class="edit-sheet">
+        <input
+          class="nick-input"
+          type="nickname"
+          maxlength="32"
+          value="{{nickDraft}}"
+          placeholder="怎么称呼您"
+          bindinput="onNickInput"
+          focus
+        />
+        <view class="edit-actions">
+          <button class="ghost-button edit-btn" bindtap="cancelEditNick">取消</button>
+          <button class="primary-button edit-btn" bindtap="saveNick">保存</button>
+        </view>
+      </view>
+
+      <view class="role-bar" aria-label="使用身份">
+        <view
+          class="role-item {{userRole === 'senior' ? 'role-item-on' : ''}}"
+          data-role="senior"
+          bindtap="changeRole"
+        >长辈</view>
+        <view
+          class="role-item {{userRole === 'family' ? 'role-item-on' : ''}}"
+          data-role="family"
+          bindtap="changeRole"
+        >协助</view>
+        <view
+          class="role-item {{userRole === 'visitor' ? 'role-item-on' : ''}}"
+          data-role="visitor"
+          bindtap="changeRole"
+        >看看</view>
+      </view>
+
+      <view class="role-hints" wx:if="{{roleHints.length}}">
+        <text
+          class="role-hint"
+          wx:for="{{roleHints}}"
+          wx:key="*this"
+        >· {{item}}</text>
+      </view>
+
+      <view class="menu-list">
+        <view class="menu-row" bindtap="goFavorites">
+          <text class="menu-label">我的收藏</text>
+          <text class="menu-arrow">›</text>
+        </view>
+        <view
+          class="menu-row"
+          wx:if="{{canManageCommon}}"
+          bindtap="goCommonLandmarks"
+        >
+          <text class="menu-label">常用地标</text>
+          <text class="menu-value" wx:if="{{canAssistTools}}">协助整理</text>
+          <text class="menu-arrow">›</text>
+        </view>
+        <view class="menu-row" bindtap="openFontSheet">
+          <text class="menu-label">阅读字号</text>
+          <text class="menu-value">{{fontLabel}}</text>
+          <text class="menu-arrow">›</text>
+        </view>
+        <view
+          class="menu-row"
+          wx:if="{{showRecordEntry}}"
+          bindtap="goCreate"
+        >
+          <text class="menu-label">{{userRole === 'visitor' ? '也想留下记忆' : '去记录记忆'}}</text>
+          <text class="menu-arrow">›</text>
+        </view>
+      </view>
+
+      <view wx:if="{{editingFont}}" class="edit-sheet">
+        <text class="sheet-title">选择更舒适的字号</text>
+        <view class="font-options">
+          <view
+            class="font-option {{fontSize === 'normal' ? 'font-option-on' : ''}}"
+            data-size="normal"
+            bindtap="pickFontSize"
+          >标准</view>
+          <view
+            class="font-option {{fontSize === 'large' ? 'font-option-on' : ''}}"
+            data-size="large"
+            bindtap="pickFontSize"
+          >较大</view>
+          <view
+            class="font-option {{fontSize === 'xlarge' ? 'font-option-on' : ''}}"
+            data-size="xlarge"
+            bindtap="pickFontSize"
+          >更大</view>
+        </view>
+        <button class="ghost-button edit-btn" bindtap="closeFontSheet">完成</button>
+      </view>
+
+      <view class="memory-block">
+        <view class="block-head">
+          <text class="block-title">我的记忆</text>
+          <text
+            class="block-action"
+            wx:if="{{showRecordEntry && userRole !== 'visitor'}}"
+            bindtap="goCreate"
+          >去记录</text>
+          <text
+            class="block-action"
+            wx:elif="{{userRole === 'visitor'}}"
+            bindtap="goSquare"
+          >去广场</text>
+        </view>
+
+        <view wx:if="{{loading}}" class="quiet-state">
+          <text>正在打开…</text>
+        </view>
+
+        <view wx:elif="{{!list.length}}" class="quiet-state">
+          <text class="quiet-title">还没有留下记忆</text>
+          <text class="quiet-desc">从一处熟悉的地标开始</text>
+          <button class="primary-button quiet-btn" bindtap="goCreate">开始记录</button>
+        </view>
+
+        <view wx:else class="memory-list">
+          <view
+            class="memory-row"
+            wx:for="{{list}}"
+            wx:key="id"
+            data-id="{{item.id}}"
+            bindtap="openDetail"
+          >
+            <view class="memory-main">
+              <view class="memory-top">
+                <text class="memory-place">{{item.landmark_name}}</text>
+                <text class="memory-tag {{item.visibility === 'public' ? 'is-public' : ''}}">
+                  {{item.visibility === 'public' ? '公开' : '私密'}}
+                </text>
+              </view>
+              <text class="memory-excerpt">{{item.excerpt || item.polished_text || item.raw_text}}</text>
+            </view>
+            <text class="memory-arrow">›</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="footer-actions">
+        <text class="logout-link" bindtap="onLogout">退出登录</text>
+      </view>
+    </block>
+  </view>
+</view>

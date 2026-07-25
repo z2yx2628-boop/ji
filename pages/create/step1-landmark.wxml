@@ -1,0 +1,137 @@
+<view class="page-shell">
+  <image
+    class="page-background"
+    src="/assets/images/background-create.jpg"
+    mode="aspectFill"
+    aria-hidden="true"
+  />
+  <view class="page-veil" aria-hidden="true"></view>
+
+  <view class="page page-pick">
+    <app-nav title="记录记忆"></app-nav>
+
+    <text class="role-banner" wx:if="{{roleBanner}}">{{roleBanner}}</text>
+    <text class="step-label">1 / 3 · 选择地标</text>
+
+    <view class="search-row">
+      <view class="search-bar">
+        <input
+          class="search-input"
+          type="text"
+          confirm-type="search"
+          placeholder="搜索地名"
+          placeholder-class="search-placeholder"
+          value="{{keyword}}"
+          bindinput="onKeywordInput"
+          bindconfirm="onKeywordConfirm"
+          aria-label="搜索地标"
+        />
+        <view
+          wx:if="{{keyword}}"
+          class="search-clear"
+          bindtap="clearKeyword"
+          aria-role="button"
+          aria-label="清除搜索"
+        >×</view>
+      </view>
+      <button
+        class="photo-square"
+        bindtap="choosePhoto"
+        loading="{{recognizing}}"
+        aria-label="拍照识别地标"
+      >拍</button>
+    </view>
+
+    <scroll-view
+      wx:if="{{!keyword}}"
+      class="category-scroll"
+      scroll-x
+      enable-flex
+      show-scrollbar="{{false}}"
+    >
+      <view class="category-row">
+        <view
+          wx:for="{{categories}}"
+          wx:key="id"
+          class="category-chip {{activeCategory === item.id ? 'category-chip-active' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="switchCategory"
+        >{{item.name}}</view>
+      </view>
+    </scroll-view>
+
+    <scroll-view
+      class="grid-scroll {{selectedLandmark ? 'grid-scroll-with-dock' : ''}}"
+      scroll-y
+      enhanced
+      show-scrollbar="{{false}}"
+    >
+      <!-- 仅在「常用」分类内展示管理入口 -->
+      <view
+        wx:if="{{!keyword && activeCategory === 'common' && !loading && canManageCommon}}"
+        class="common-panel"
+      >
+        <view class="common-panel-copy">
+          <text class="common-panel-title">我的常用 · {{commonIds.length}} 处</text>
+          <text class="common-panel-desc">{{roleId === 'family' ? '可帮长辈调整常用名单' : '点选地标开始讲述；名单不对就点右侧调整'}}</text>
+        </view>
+        <button class="common-manage-btn" bindtap="openEditCommon">调整</button>
+      </view>
+
+      <view wx:if="{{loading}}" class="empty-state empty-state-compact">
+        <text class="empty-title">正在加载…</text>
+      </view>
+
+      <view wx:elif="{{!filteredLandmarks.length && activeCategory === 'common'}}" class="empty-state empty-state-compact">
+        <text class="empty-title">常用还是空的</text>
+        <text class="empty-desc">去挑选几处您常想起的地方</text>
+        <button class="primary-button empty-reset" bindtap="openEditCommon">挑选常用地标</button>
+      </view>
+
+      <view wx:elif="{{!filteredLandmarks.length}}" class="empty-state empty-state-compact">
+        <text class="empty-title">没有找到</text>
+        <button class="secondary-button empty-reset" bindtap="resetBrowse">看常用地标</button>
+      </view>
+
+      <view wx:else class="seal-grid">
+        <view
+          wx:for="{{filteredLandmarks}}"
+          wx:key="id"
+          class="seal-card {{selectedId === item.id ? 'seal-card-selected' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="selectLandmark"
+          aria-role="button"
+          aria-label="选择{{item.name}}"
+        >
+          <view class="seal-cover-wrap">
+            <image
+              class="seal-cover"
+              src="{{item.coverImage}}"
+              mode="aspectFill"
+              lazy-load
+            />
+            <view class="seal-cover-mask" aria-hidden="true"></view>
+            <view class="seal-mark">
+              <text class="seal-mark-text">{{item.sealChar}}</text>
+            </view>
+          </view>
+          <text class="seal-name">{{item.name}}</text>
+          <text class="seal-common-tag" wx:if="{{item.inCommon && activeCategory !== 'common'}}">常用</text>
+        </view>
+      </view>
+    </scroll-view>
+
+    <view class="pick-dock" wx:if="{{selectedLandmark}}">
+      <view class="dock-main">
+        <view class="dock-copy">
+          <text class="dock-name">{{selectedLandmark.name}}</text>
+          <text
+            class="dock-common-action"
+            bindtap="toggleSelectedCommon"
+          >{{selectedInCommon ? '移出常用' : '加入常用'}}</text>
+        </view>
+        <button class="dock-next" bindtap="goNext">下一步</button>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,192 @@
+page {
+  min-height: 100%;
+  background-color: #f5f0e6;
+  color: #34271f;
+  font-size: 30rpx;
+  line-height: 1.55;
+}
+
+button {
+  margin: 0;
+  padding: 0;
+  line-height: normal;
+}
+
+button::after {
+  border: 0;
+}
+
+.page {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding: 40rpx 36rpx 72rpx;
+  box-sizing: border-box;
+}
+
+.page-shell {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+.page-background {
+  position: fixed;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+.page-title {
+  color: #34271f;
+  font-family: STKaiti, KaiTi, serif;
+  font-size: 48rpx;
+  font-weight: 700;
+  letter-spacing: 4rpx;
+}
+
+.page-subtitle {
+  margin-top: 12rpx;
+  color: #6f5d4e;
+  font-size: 30rpx;
+  line-height: 1.6;
+}
+
+.section-card {
+  margin-top: 28rpx;
+  padding: 28rpx;
+  border: 2rpx solid #dfd3c4;
+  border-radius: 28rpx;
+  background: rgba(255, 253, 248, 0.94);
+  box-shadow: 0 14rpx 36rpx rgba(70, 48, 32, 0.07);
+}
+
+.section-label {
+  display: block;
+  color: #8b4513;
+  font-size: 26rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+}
+
+.section-heading {
+  display: block;
+  margin-top: 8rpx;
+  color: #34271f;
+  font-size: 36rpx;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.muted-text {
+  color: #75665c;
+  font-size: 28rpx;
+  line-height: 1.55;
+}
+
+/* 残印碎章：不对称边角 + 细裂纹，贴合「城章」主题 */
+.primary-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 108rpx;
+  margin-top: 36rpx;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 2rpx solid rgba(255, 253, 248, 0.22);
+  border-radius: 6rpx 28rpx 10rpx 24rpx;
+  background:
+    linear-gradient(118deg, transparent 36%, rgba(255, 253, 248, 0.16) 36.6%, transparent 37.8%),
+    linear-gradient(48deg, transparent 58%, rgba(40, 22, 12, 0.18) 58.8%, transparent 60%),
+    linear-gradient(165deg, rgba(168, 96, 52, 0.95) 0%, rgba(139, 69, 19, 0.88) 42%, rgba(104, 52, 16, 0.92) 100%);
+  color: #fffdf8;
+  font-family: STKaiti, KaiTi, serif;
+  font-size: 36rpx;
+  font-weight: 700;
+  letter-spacing: 4rpx;
+  box-shadow:
+    inset 0 0 0 3rpx rgba(255, 253, 248, 0.1),
+    inset 4rpx -3rpx 0 rgba(40, 22, 12, 0.14),
+    0 14rpx 28rpx rgba(92, 51, 23, 0.16);
+  transform: rotate(-0.35deg);
+}
+
+.primary-button-disabled {
+  border-color: rgba(255, 253, 248, 0.12);
+  background:
+    linear-gradient(118deg, transparent 36%, rgba(255, 253, 248, 0.08) 36.6%, transparent 37.8%),
+    linear-gradient(165deg, rgba(186, 162, 143, 0.85), rgba(166, 140, 118, 0.88));
+  box-shadow: inset 0 0 0 2rpx rgba(255, 253, 248, 0.08);
+  transform: none;
+}
+
+.secondary-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 96rpx;
+  margin-top: 20rpx;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 3rpx solid rgba(139, 69, 19, 0.62);
+  border-radius: 22rpx 8rpx 26rpx 10rpx;
+  background:
+    linear-gradient(102deg, transparent 42%, rgba(139, 69, 19, 0.1) 42.8%, transparent 44%),
+    linear-gradient(28deg, transparent 70%, rgba(139, 69, 19, 0.08) 71%, transparent 72.5%),
+    rgba(255, 253, 248, 0.58);
+  color: #8b4513;
+  font-family: STKaiti, KaiTi, serif;
+  font-size: 32rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+  box-shadow:
+    inset 0 0 0 2rpx rgba(255, 253, 248, 0.35),
+    inset -3rpx 2rpx 0 rgba(139, 69, 19, 0.08);
+  transform: rotate(0.3deg);
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80rpx 24rpx;
+  text-align: center;
+}
+
+.empty-title {
+  color: #34271f;
+  font-size: 34rpx;
+  font-weight: 700;
+}
+
+.empty-desc {
+  margin-top: 12rpx;
+  color: #75665c;
+  font-size: 28rpx;
+  line-height: 1.6;
+}
+
+.safety-note {
+  display: block;
+  margin-top: 22rpx;
+  color: #2f7d59;
+  font-size: 28rpx;
+  font-weight: 700;
+  text-align: center;
+}
+
+@media (min-width: 700px) {
+  .page {
+    width: 750rpx;
+    margin: 0 auto;
+  }
+}

@@ -1,0 +1,21 @@
+# Node.js 依赖，可通过 npm install 重新安装
+node_modules/
+
+# API Key 等秘密配置
+.env
+server/.env
+
+# 本地 SQLite 数据库
+server/data/*.db
+server/data/*.db-shm
+server/data/*.db-wal
+
+# 用户上传的照片、录音和海报
+server/uploads/
+
+# 日志
+*.log
+
+# 当前电脑的微信开发者工具私有设置
+project.private.config.json
+

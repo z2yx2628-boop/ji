@@ -1,0 +1,30 @@
+<view class="page page-favorites">
+  <view wx:if="{{loading}}" class="quiet-state">
+    <text>正在打开…</text>
+  </view>
+
+  <view wx:elif="{{!list.length}}" class="quiet-state">
+    <text class="quiet-title">还没有收藏</text>
+    <text class="quiet-desc">在广场或记忆详情里点收藏即可</text>
+    <button class="primary-button quiet-btn" bindtap="goSquare">去广场看看</button>
+  </view>
+
+  <view wx:else class="memory-list">
+    <view
+      class="memory-row"
+      wx:for="{{list}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="openDetail"
+    >
+      <view class="memory-main">
+        <view class="memory-top">
+          <text class="memory-place">{{item.landmark_name}}</text>
+          <text class="memory-author">{{item.user_nick_name || '讲述人'}}</text>
+        </view>
+        <text class="memory-excerpt">{{item.excerpt}}</text>
+      </view>
+      <text class="memory-arrow">›</text>
+    </view>
+  </view>
+</view>

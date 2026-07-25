@@ -1,0 +1,411 @@
+page {
+  background-color: transparent;
+}
+
+.page-shell {
+  background-color: transparent;
+}
+
+.page-background {
+  z-index: 0;
+}
+
+.page-veil {
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(245, 240, 230, 0.28) 0%, rgba(245, 240, 230, 0.4) 48%, rgba(245, 240, 230, 0.55) 100%);
+  pointer-events: none;
+}
+
+.page-pick {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 20rpx 24rpx 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: transparent;
+}
+
+.role-banner {
+  display: block;
+  flex: none;
+  margin-bottom: 12rpx;
+  padding: 14rpx 4rpx 4rpx;
+  color: #75665c;
+  font-size: 26rpx;
+  line-height: 1.45;
+}
+
+.step-label {
+  flex: none;
+  margin-bottom: 16rpx;
+  color: #8b4513;
+  font-size: 26rpx;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+}
+
+.search-row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.search-bar {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  min-height: 80rpx;
+  padding: 0 20rpx;
+  border: 2rpx solid #dfd3c4;
+  border-radius: 18rpx;
+  background: rgba(255, 253, 248, 0.58);
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  height: 80rpx;
+  color: #34271f;
+  font-size: 30rpx;
+}
+
+.search-placeholder {
+  color: #9a8574;
+}
+
+.search-clear {
+  flex: none;
+  padding: 8rpx 4rpx 8rpx 12rpx;
+  color: #8b4513;
+  font-size: 36rpx;
+  line-height: 1;
+}
+
+.photo-square {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 80rpx;
+  height: 80rpx;
+  padding: 0;
+  border: 2rpx solid rgba(139, 69, 19, 0.5);
+  border-radius: 6rpx 20rpx 8rpx 16rpx;
+  background:
+    linear-gradient(115deg, transparent 48%, rgba(139, 69, 19, 0.1) 49%, transparent 50.5%),
+    rgba(251, 242, 232, 0.55);
+  color: #8b4513;
+  font-family: STKaiti, KaiTi, serif;
+  font-size: 32rpx;
+  font-weight: 700;
+  line-height: 1;
+  transform: rotate(-0.5deg);
+}
+
+.category-scroll {
+  flex: none;
+  width: 100%;
+  margin-top: 14rpx;
+  white-space: nowrap;
+}
+
+.category-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.category-chip {
+  flex: none;
+  min-height: 60rpx;
+  padding: 10rpx 24rpx;
+  border: 2rpx solid rgba(222, 209, 194, 0.7);
+  border-radius: 4rpx 16rpx 6rpx 14rpx;
+  background:
+    linear-gradient(108deg, transparent 55%, rgba(139, 69, 19, 0.08) 56%, transparent 57.5%),
+    rgba(255, 250, 243, 0.5);
+  color: #75665c;
+  font-size: 28rpx;
+  line-height: 40rpx;
+  transform: rotate(-0.2deg);
+}
+
+.category-chip-active {
+  border-color: rgba(139, 69, 19, 0.55);
+  background:
+    linear-gradient(118deg, transparent 40%, rgba(255, 253, 248, 0.12) 41%, transparent 42.5%),
+    rgba(139, 69, 19, 0.78);
+  color: #fffdf8;
+  font-weight: 700;
+  transform: rotate(0.25deg);
+}
+
+.common-panel {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-bottom: 16rpx;
+  padding: 18rpx 20rpx;
+  border: 2rpx solid rgba(228, 214, 197, 0.7);
+  border-radius: 20rpx;
+  background: rgba(255, 248, 239, 0.52);
+}
+
+.common-panel-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.common-panel-title {
+  display: block;
+  color: #34271f;
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.common-panel-desc {
+  display: block;
+  margin-top: 4rpx;
+  color: #75665c;
+  font-size: 24rpx;
+  line-height: 1.35;
+}
+
+.common-manage-btn {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 120rpx;
+  min-height: 72rpx;
+  padding: 0 22rpx;
+  border: 2rpx solid rgba(255, 253, 248, 0.18);
+  border-radius: 4rpx 18rpx 8rpx 14rpx;
+  background:
+    linear-gradient(120deg, transparent 45%, rgba(255, 253, 248, 0.12) 46%, transparent 47.5%),
+    rgba(139, 69, 19, 0.72);
+  color: #fffdf8;
+  font-family: STKaiti, KaiTi, serif;
+  font-size: 28rpx;
+  font-weight: 700;
+  transform: rotate(-0.3deg);
+}
+
+.grid-scroll {
+  flex: 1;
+  min-height: 0;
+  margin-top: 16rpx;
+  margin-right: -6rpx;
+  margin-left: -6rpx;
+  padding: 0 6rpx 24rpx;
+  box-sizing: border-box;
+}
+
+.grid-scroll-with-dock {
+  padding-bottom: 160rpx;
+}
+
+.empty-state-compact {
+  padding: 80rpx 24rpx;
+}
+
+.empty-reset {
+  margin-top: 24rpx;
+}
+
+.seal-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.seal-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: calc((100% - 16rpx) / 2);
+  min-height: 248rpx;
+  padding: 0 0 16rpx;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 2rpx solid rgba(222, 209, 194, 0.72);
+  border-radius: 8rpx 24rpx 10rpx 20rpx;
+  background: rgba(255, 253, 248, 0.72);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.seal-card-selected {
+  border-color: rgba(139, 69, 19, 0.82);
+  border-width: 4rpx;
+  background: rgba(251, 242, 232, 0.9);
+  box-shadow: 0 8rpx 22rpx rgba(139, 69, 19, 0.16);
+  transform: scale(1.03);
+}
+
+.seal-cover-wrap {
+  position: relative;
+  width: 100%;
+  height: 148rpx;
+  overflow: hidden;
+  background: #f5f0e6;
+}
+
+.seal-cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.seal-cover-mask {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(52, 39, 31, 0.08) 0%, rgba(139, 69, 19, 0.22) 100%);
+  pointer-events: none;
+  transition: background 0.18s ease;
+}
+
+.seal-card-selected .seal-cover-mask {
+  background: linear-gradient(180deg, rgba(139, 69, 19, 0.05) 0%, rgba(139, 69, 19, 0.42) 100%);
+}
+
+.seal-mark {
+  position: absolute;
+  top: 12rpx;
+  left: 12rpx;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 4rpx 14rpx 6rpx 12rpx;
+  background:
+    linear-gradient(125deg, transparent 40%, rgba(255, 253, 248, 0.14) 41%, transparent 42.5%),
+    #8b4513;
+  box-shadow:
+    inset 0 0 0 3rpx rgba(255, 253, 248, 0.78),
+    inset 2rpx -2rpx 0 rgba(40, 22, 12, 0.16);
+  transform: rotate(-2deg);
+}
+
+.seal-card-selected .seal-mark {
+  background: #6f3410;
+  transform: rotate(-2deg) scale(1.06);
+}
+
+.seal-mark-text {
+  color: #fffdf8;
+  font-family: STKaiti, KaiTi, serif;
+  font-size: 30rpx;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.seal-name {
+  margin-top: 14rpx;
+  padding: 0 12rpx;
+  color: #34271f;
+  font-size: 32rpx;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.seal-card-selected .seal-name {
+  color: #8b4513;
+}
+
+.seal-common-tag {
+  align-self: center;
+  margin-top: 8rpx;
+  padding: 2rpx 10rpx;
+  border-radius: 8rpx;
+  background: rgba(139, 69, 19, 0.12);
+  color: #8b4513;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.pick-dock {
+  position: fixed;
+  z-index: 20;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 16rpx 24rpx calc(16rpx + env(safe-area-inset-bottom));
+  border-top: 2rpx solid rgba(228, 214, 197, 0.55);
+  background: rgba(255, 253, 248, 0.58);
+  box-shadow: 0 -6rpx 18rpx rgba(70, 48, 32, 0.05);
+}
+
+.dock-main {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.dock-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.dock-name {
+  display: block;
+  overflow: hidden;
+  color: #34271f;
+  font-size: 32rpx;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dock-common-action {
+  display: inline-block;
+  margin-top: 6rpx;
+  color: #8b4513;
+  font-size: 26rpx;
+  font-weight: 700;
+}
+
+.dock-next {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 200rpx;
+  min-height: 84rpx;
+  padding: 0 28rpx;
+  overflow: hidden;
+  border: 2rpx solid rgba(255, 253, 248, 0.2);
+  border-radius: 4rpx 22rpx 8rpx 18rpx;
+  background:
+    linear-gradient(118deg, transparent 34%, rgba(255, 253, 248, 0.14) 34.8%, transparent 36.2%),
+    linear-gradient(52deg, transparent 61%, rgba(40, 22, 12, 0.16) 62%, transparent 63.2%),
+    linear-gradient(165deg, rgba(168, 96, 52, 0.82), rgba(139, 69, 19, 0.74) 46%, rgba(104, 52, 16, 0.8));
+  color: #fffdf8;
+  font-family: STKaiti, KaiTi, serif;
+  font-size: 30rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+  box-shadow:
+    inset 0 0 0 2rpx rgba(255, 253, 248, 0.08),
+    inset 3rpx -2rpx 0 rgba(40, 22, 12, 0.12);
+  transform: rotate(-0.4deg);
+}
+
+.page-pick .primary-button,
+.page-pick .secondary-button {
+  /* 沿用全局残印样式，仅略收阴影以免压住背景 */
+  box-shadow:
+    inset 0 0 0 2rpx rgba(255, 253, 248, 0.1),
+    inset 3rpx -2rpx 0 rgba(40, 22, 12, 0.1);
+}

@@ -1,0 +1,17 @@
+<view class="app-nav" style="padding-top: {{statusBarHeight}}px;">
+  <view class="app-nav-bar" style="height: {{navBarHeight}}px;">
+    <view
+      class="back-btn"
+      hover-class="back-btn-hover"
+      bindtap="goHome"
+      aria-role="button"
+      aria-label="返回首页"
+    >
+      <text class="back-arrow">‹</text>
+      <text class="back-text">首页</text>
+    </view>
+    <text class="nav-title">{{title}}</text>
+    <view class="nav-right"></view>
+  </view>
+</view>
+<view class="app-nav-placeholder" style="height: {{totalHeight}}px;"></view>

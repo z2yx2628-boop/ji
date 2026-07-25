@@ -1,0 +1,135 @@
+<view class="page-shell">
+  <image
+    class="page-background"
+    src="/assets/images/background-create.jpg"
+    mode="aspectFill"
+    aria-hidden="true"
+  />
+
+  <view class="page">
+  <view class="progress-row" aria-label="记录进度">
+    <view class="progress-item">
+      <text class="progress-num">1</text>
+      <text class="progress-text">选地标</text>
+    </view>
+    <view class="progress-line progress-line-active"></view>
+    <view class="progress-item">
+      <text class="progress-num">2</text>
+      <text class="progress-text">讲述</text>
+    </view>
+    <view class="progress-line progress-line-active"></view>
+    <view class="progress-item progress-item-active">
+      <text class="progress-num">3</text>
+      <text class="progress-text">保存</text>
+    </view>
+  </view>
+
+  <text class="page-title">预览记忆卡片</text>
+  <text class="page-subtitle">确认无误后再保存。可生成记忆海报，分享到相册或朋友圈。</text>
+
+  <view class="memory-card">
+    <view class="card-seal">
+      <text class="card-seal-text">忆</text>
+    </view>
+    <text class="card-landmark">{{landmarkName}}</text>
+    <text class="card-nick">{{nickName}}</text>
+    <text class="card-decade" wx:if="{{decadeLabel}}">{{decadeLabel}}</text>
+    <text class="card-quote" wx:if="{{goldenQuote}}">「{{goldenQuote}}」</text>
+    <text class="card-body">{{displayText}}</text>
+    <text class="card-footer">内容为老人口述整理 · AI不编造</text>
+  </view>
+
+  <view class="section-card">
+    <text class="section-label">记忆海报</text>
+    <text class="section-heading">生成一张可保存分享的复古海报</text>
+
+    <view class="template-row">
+      <button
+        wx:for="{{templates}}"
+        wx:key="id"
+        class="template-chip {{templateId === item.id ? 'template-chip-active' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="selectTemplate"
+      >
+        {{item.name}}
+      </button>
+    </view>
+
+    <image
+      wx:if="{{posterTempPath}}"
+      class="poster-preview"
+      src="{{posterTempPath}}"
+      mode="widthFix"
+      show-menu-by-longpress
+    />
+
+    <view wx:else class="poster-placeholder">
+      <text class="poster-placeholder-text">点击下方按钮生成海报预览</text>
+    </view>
+
+    <button
+      class="secondary-button poster-action"
+      bindtap="generatePoster"
+      loading="{{posterGenerating}}"
+    >
+      {{posterTempPath ? '重新生成海报' : '生成记忆海报'}}
+    </button>
+
+    <button
+      class="secondary-button poster-action"
+      bindtap="savePosterToAlbum"
+      disabled="{{!posterTempPath || posterSaving}}"
+      loading="{{posterSaving}}"
+    >
+      保存海报到相册
+    </button>
+  </view>
+
+  <view class="section-card">
+    <text class="section-label">可见范围</text>
+    <text class="section-heading">选择谁可以看见这条记忆</text>
+
+    <button
+      class="visibility-option {{visibility === 'private' ? 'visibility-option-selected' : ''}}"
+      data-value="private"
+      bindtap="selectVisibility"
+    >
+      <view class="visibility-copy">
+        <text class="visibility-title">仅自己和家人</text>
+        <text class="visibility-desc">更安心，适合先留给家里人看</text>
+      </view>
+      <text class="visibility-state" wx:if="{{visibility === 'private'}}">已选</text>
+    </button>
+
+    <button
+      class="visibility-option {{visibility === 'public' ? 'visibility-option-selected' : ''}}"
+      data-value="public"
+      bindtap="selectVisibility"
+    >
+      <view class="visibility-copy">
+        <text class="visibility-title">公开到记忆广场</text>
+        <text class="visibility-desc">愿意分享时，再让更多人看见</text>
+      </view>
+      <text class="visibility-state" wx:if="{{visibility === 'public'}}">已选</text>
+    </button>
+  </view>
+
+  <button
+    class="primary-button"
+    bindtap="publishMemory"
+    loading="{{publishing}}"
+  >
+    保存这条记忆
+  </button>
+
+  <button class="secondary-button" bindtap="goBackEdit">返回修改文字</button>
+  </view>
+
+  <!-- 隐藏画布：仅用于导出海报 -->
+  <canvas
+    type="2d"
+    id="posterCanvas"
+    class="poster-canvas-hidden"
+    style="width: {{canvasCssWidth}}px; height: {{canvasCssHeight}}px;"
+  ></canvas>
+</view>

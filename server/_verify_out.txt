@@ -1,0 +1,9 @@
+﻿v24.18.0
+MODULES_OK 20
+node : [Vision] sharp 鏈畨瑁咃紝灏嗙洿鎺ヤ繚瀛樺師鍥?
+所在位置 C:\Users\1\AppData\Local\Temp\ps-script-e596e8ba-bea1-405c-a7a5-19dc528953e0.ps1:7 字符: 167
++ ... 成章\server"; node -e "try { require('./services/llm.service'); require ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([Vision] sharp 鏈畨瑁咃紝灏嗙洿鎺ヤ繚瀛樺師鍥?:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

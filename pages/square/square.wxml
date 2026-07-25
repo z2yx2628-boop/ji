@@ -1,0 +1,109 @@
+<view class="page-shell">
+  <image
+    wx:if="{{bgVisible}}"
+    class="page-background"
+    src="/assets/images/background-square.jpg"
+    mode="aspectFill"
+    aria-hidden="true"
+    binderror="onBgError"
+  />
+  <view class="page-veil" aria-hidden="true"></view>
+
+  <view class="page page-square">
+    <app-nav title="记忆广场"></app-nav>
+
+    <text class="lead">听听大家留下的北京故事</text>
+
+    <view class="sort-bar" aria-label="排序方式">
+      <view
+        class="sort-item {{sort === 'latest' ? 'sort-item-on' : ''}}"
+        data-sort="latest"
+        bindtap="setSort"
+      >最新</view>
+      <view
+        class="sort-item {{sort === 'hot' ? 'sort-item-on' : ''}}"
+        data-sort="hot"
+        bindtap="setSort"
+      >热门</view>
+    </view>
+
+    <view class="filter-bar">
+      <picker
+        mode="selector"
+        range="{{landmarkNames}}"
+        value="{{landmarkIndex}}"
+        bindchange="onLandmarkPick"
+      >
+        <view class="filter-pick">
+          <text class="filter-pick-label">地标</text>
+          <text class="filter-pick-value">{{landmarkLabel}}</text>
+          <text class="filter-pick-arrow">›</text>
+        </view>
+      </picker>
+
+      <picker
+        mode="selector"
+        range="{{decadeNames}}"
+        value="{{decadeIndex}}"
+        bindchange="onDecadePick"
+      >
+        <view class="filter-pick">
+          <text class="filter-pick-label">年代</text>
+          <text class="filter-pick-value">{{decadeLabel}}</text>
+          <text class="filter-pick-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+
+    <view wx:if="{{hasActiveFilter}}" class="active-filter">
+      <text class="active-filter-text">{{filterSummary}}</text>
+      <text class="active-filter-clear" bindtap="clearFilters">清除</text>
+    </view>
+
+    <view wx:if="{{loading && !list.length}}" class="quiet-state">
+      <text>正在打开…</text>
+    </view>
+
+    <view wx:elif="{{!list.length}}" class="quiet-state">
+      <text class="quiet-title">还没有公开记忆</text>
+      <text class="quiet-desc">记录一条并选择公开，就会出现在这里</text>
+      <button class="primary-button quiet-btn" bindtap="goCreate">去记录</button>
+    </view>
+
+    <view wx:else class="memory-list">
+      <view
+        class="memory-row"
+        wx:for="{{list}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="openDetail"
+        hover-class="memory-row-hover"
+      >
+        <view class="memory-main">
+          <view class="memory-top">
+            <text class="memory-place">{{item.landmark_name}}</text>
+            <text class="memory-decade" wx:if="{{item.decadeLabel}}">{{item.decadeLabel}}</text>
+          </view>
+          <text class="memory-excerpt">{{item.excerpt}}</text>
+          <view class="memory-meta">
+            <text class="memory-author">{{item.user_nick_name || '京城讲述人'}}</text>
+            <view
+              class="like-hit {{item.liked ? 'like-hit-on' : ''}}"
+              catchtap="toggleLike"
+              data-id="{{item.id}}"
+              aria-role="button"
+              aria-label="点赞"
+            >
+              <text>{{item.liked ? '♥' : '♡'}} {{item.like_count || 0}}</text>
+            </view>
+          </view>
+        </view>
+        <text class="memory-arrow">›</text>
+      </view>
+
+      <view class="list-footer">
+        <text>{{loading ? '正在加载…' : (hasMore ? '上拉查看更多' : '已经到底了')}}</text>
+      </view>
+    </view>
+  </view>
+</view>
