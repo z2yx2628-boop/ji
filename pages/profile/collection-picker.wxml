@@ -1,0 +1,44 @@
+<view class="page page-picker {{fontClass}}">
+  <view class="hint-bar">
+    <text class="hint-text">点选要加入合集的记忆</text>
+    <text class="hint-count">已选 {{selectedCount}}</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="quiet-state">
+    <text>正在打开…</text>
+  </view>
+
+  <view wx:elif="{{!list.length}}" class="quiet-state">
+    <text class="quiet-title">还没有记忆可挑选</text>
+    <text class="quiet-desc">先去记录几段讲述吧</text>
+  </view>
+
+  <view wx:else class="memory-list">
+    <view
+      class="memory-row {{selectedMap[item.id] ? 'is-selected' : ''}} {{item.alreadyIn ? 'is-disabled' : ''}}"
+      wx:for="{{list}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      data-in="{{item.alreadyIn}}"
+      bindtap="toggleSelect"
+    >
+      <view class="check">{{item.alreadyIn ? '✓' : (selectedMap[item.id] ? '●' : '○')}}</view>
+      <view class="memory-main">
+        <view class="memory-top">
+          <text class="memory-place">{{item.landmark_name}}</text>
+          <text class="memory-badge" wx:if="{{item.alreadyIn}}">已在合集</text>
+        </view>
+        <text class="memory-excerpt">{{item.excerpt}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="footer" wx:if="{{list.length}}">
+    <button
+      class="primary-button footer-btn"
+      bindtap="submitAdd"
+      loading="{{submitting}}"
+      disabled="{{!selectedCount || submitting}}"
+    >加入合集</button>
+  </view>
+</view>

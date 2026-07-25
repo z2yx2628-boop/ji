@@ -3,8 +3,11 @@ const {
   createMemory,
   getMemory,
   getMyMemories,
+  getAnthology,
   getPublicMemories,
   likeMemory,
+  updateMemoryVisibility,
+  deleteMemory,
 } = require('../services/memories.service');
 const { getInteractionState } = require('../services/social.service');
 const { ok, sendFail } = require('../utils/response');
@@ -53,6 +56,15 @@ async function memoriesRoutes(app) {
     return ok(getMyMemories(request.user.userId, page, size));
   });
 
+  app.get('/api/memories/anthology', {
+    preHandler: authenticate,
+  }, async (request) => {
+    const groupBy = request.query && request.query.groupBy === 'landmark'
+      ? 'landmark'
+      : 'decade';
+    return ok(getAnthology(request.user.userId, groupBy));
+  });
+
   app.post('/api/memories/:id/like', async (request, reply) => {
     const memory = likeMemory(Number(request.params.id));
 
@@ -96,6 +108,45 @@ async function memoriesRoutes(app) {
       liked: state.liked,
       favorited: state.favorited,
     });
+  });
+
+  app.patch('/api/memories/:id/visibility', {
+    preHandler: authenticate,
+  }, async (request, reply) => {
+    const memoryId = Number(request.params.id);
+    if (!memoryId) {
+      return sendFail(reply, -1, '缺少记忆 ID');
+    }
+
+    const body = request.body || {};
+    const visibility = body.visibility === 'public' ? 'public' : 'private';
+    const result = updateMemoryVisibility(request.user.userId, memoryId, visibility);
+
+    if (result && result.error) {
+      return sendFail(reply, result.status === 403 ? -3 : -1, result.error, result.status || 400);
+    }
+
+    return ok({
+      id: result.id,
+      visibility: result.visibility,
+      memory: result,
+    });
+  });
+
+  app.delete('/api/memories/:id', {
+    preHandler: authenticate,
+  }, async (request, reply) => {
+    const memoryId = Number(request.params.id);
+    if (!memoryId) {
+      return sendFail(reply, -1, '缺少记忆 ID');
+    }
+
+    const result = deleteMemory(request.user.userId, memoryId);
+    if (result && result.error) {
+      return sendFail(reply, result.status === 403 ? -3 : -1, result.error, result.status || 400);
+    }
+
+    return ok(result);
   });
 
   app.post('/api/memories', {

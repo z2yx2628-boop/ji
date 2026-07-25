@@ -1,0 +1,116 @@
+<view class="chat-shell">
+  <image
+    wx:if="{{bgVisible}}"
+    class="page-background"
+    src="/assets/images/background-profile.jpg"
+    mode="aspectFill"
+    aria-hidden="true"
+    binderror="onBgError"
+  />
+  <view class="page-veil" aria-hidden="true"></view>
+
+  <view class="chat-container {{fontClass}}">
+    <scroll-view
+      class="msg-list"
+      scroll-y
+      scroll-into-view="{{scrollToView}}"
+      scroll-with-animation
+      enhanced
+      show-scrollbar="{{false}}"
+    >
+      <view class="chat-tip" wx:if="{{isOfficial}}">
+        <view class="chat-tip-title">京忆城章官方助手</view>
+        <view class="chat-tip-text">解答记录记忆、广场浏览、关注私聊等问题</view>
+      </view>
+
+      <view class="loading-state" wx:if="{{loading && messages.length === 0}}">
+        <view class="loading-text">正在加载对话…</view>
+      </view>
+
+      <view class="empty-state" wx:elif="{{!loading && messages.length === 0}}">
+        <view class="empty-seal">
+          <text class="empty-seal-text">{{isOfficial ? '京' : (targetAvatarInitial || '聊')}}</text>
+        </view>
+        <view class="empty-title">{{targetNickName || '私聊'}}</view>
+        <view class="empty-hint">{{emptyHint}}</view>
+        <view class="empty-btn" bindtap="onGreetingTap">打个招呼</view>
+      </view>
+
+      <block wx:else>
+        <view class="msg-group" wx:for="{{messages}}" wx:key="id">
+          <view class="time-label" wx:if="{{item.showTime}}">
+            <view class="time-text">{{item.timeText}}</view>
+          </view>
+
+          <view class="msg-row {{item.isMine ? 'msg-right' : 'msg-left'}}">
+            <view
+              class="msg-avatar"
+              wx:if="{{!item.isMine}}"
+              style="background-color: {{targetAvatarColor}}"
+            >
+              <image
+                class="msg-avatar-img"
+                src="{{targetAvatarUrl}}"
+                mode="aspectFill"
+                wx:if="{{targetAvatarUrl}}"
+              />
+              <text class="msg-avatar-text" wx:else>{{targetAvatarInitial}}</text>
+            </view>
+
+            <view class="msg-main {{item.isMine ? 'msg-main-mine' : ''}}">
+              <view class="msg-bubble {{item.isMine ? 'msg-bubble-mine' : 'msg-bubble-other'}} {{item.failed ? 'msg-bubble-failed' : ''}}">
+                <view class="msg-text {{item.isMine ? 'msg-text-mine' : 'msg-text-other'}}">{{item.content}}</view>
+              </view>
+              <view class="msg-status" wx:if="{{item.isMine && item.statusText}}">{{item.statusText}}</view>
+            </view>
+
+            <view
+              class="msg-avatar"
+              wx:if="{{item.isMine}}"
+              style="background-color: {{myAvatarColor}}"
+            >
+              <image
+                class="msg-avatar-img"
+                src="{{myAvatarUrl}}"
+                mode="aspectFill"
+                wx:if="{{myAvatarUrl}}"
+              />
+              <text class="msg-avatar-text" wx:else>{{myAvatarInitial}}</text>
+            </view>
+          </view>
+        </view>
+      </block>
+
+      <view class="msg-bottom" id="msg-bottom"></view>
+    </scroll-view>
+
+    <scroll-view class="quick-replies" scroll-x enable-flex wx:if="{{isOfficial && quickReplies.length}}">
+      <view
+        class="quick-reply"
+        wx:for="{{quickReplies}}"
+        wx:key="*this"
+        data-text="{{item}}"
+        bindtap="onQuickReply"
+      >{{item}}</view>
+    </scroll-view>
+
+    <view class="input-bar">
+      <input
+        class="text-input"
+        value="{{inputValue}}"
+        placeholder="{{isOfficial ? '问问官方助手…' : '说点什么…'}}"
+        placeholder-class="input-placeholder"
+        bindinput="onInput"
+        confirm-type="send"
+        bindconfirm="onSend"
+        maxlength="2000"
+        adjust-position
+        hold-keyboard
+      />
+      <view
+        class="send-btn {{inputValue && !sending ? 'send-btn-active' : ''}}"
+        bindtap="onSend"
+      >发送</view>
+    </view>
+  </view>
+</view>

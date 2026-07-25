@@ -1,7 +1,8 @@
+const fontSizeBehavior = require('../../behaviors/fontSize')
 const { request, uploadFile } = require('../../utils/request')
 const { ensureLogin } = require('../../utils/auth')
 const { getDraft, saveDraft } = require('../../utils/draft')
-const { markOnboardingCompleted } = require('../../utils/onboarding')
+const { beginCreateSession } = require('../../utils/onboarding')
 const config = require('../../utils/config')
 const recorder = require('../../utils/recorder')
 
@@ -44,6 +45,8 @@ function createSegmentId() {
 }
 
 Page({
+  behaviors: [fontSizeBehavior],
+
   data: {
     landmarkName: '',
     questions: [],
@@ -72,7 +75,7 @@ Page({
   continuousAccumulatedMs: 0,
   pendingStopAction: '',
   processingStop: false,
-  // 同步锁：setData 的 busy 异步；用户点「结束」后 onHide 不能再误 discard
+  // 同步锁：转写/结束过程中禁止重复开录
   sessionBusy: false,
   intentionalStop: false,
   landmarkId: '',
@@ -83,7 +86,9 @@ Page({
     this.sessionBusy = false
     this.intentionalStop = false
     this.landmarkId = ''
-    markOnboardingCompleted('step2-onLoad')
+    // 尽早绑定，避免 onShow 前点录音时 handler 为空
+    this.bindRecorderHandlers()
+    beginCreateSession('step2-onLoad')
   },
 
   isWorkInProgress() {
@@ -96,6 +101,8 @@ Page({
       || this.data.segmentStarting
       || this.data.continuousState === 'recording'
       || this.data.continuousState === 'paused'
+      || this.pendingStopAction === 'segment'
+      || this.pendingStopAction === 'continuous'
       || recorder.getIsRecording()
     )
   },
@@ -103,8 +110,7 @@ Page({
   onShow() {
     this.pageAlive = true
     this.bindRecorderHandlers()
-    // 进入讲述页即锁定引导完成，避免 onHide/回 Tab 后被 step1 误踢入场页
-    markOnboardingCompleted('step2-onShow')
+    beginCreateSession('step2-onShow')
 
     // 录音/转写进行中：不校验草稿、不重置、不跳转
     if (this.isWorkInProgress()) {
@@ -115,7 +121,7 @@ Page({
     const landmarkId = (draft && draft.landmarkId) || this.landmarkId || ''
 
     if (!landmarkId) {
-      // 只提示，绝不 navigateBack/switchTab（那会触发 step1→index 入场链）
+      // 只提示，绝不 navigateBack/switchTab（那会触发 step1 生命周期连锁）
       console.error('[step2] missing landmark draft; stay on page, no navigation')
       wx.showToast({
         title: '请先选择地标',
@@ -155,20 +161,38 @@ Page({
   },
 
   onHide() {
-    // 用户主动结束 / 转写中：禁止 soft discard（setData busy 尚未生效时也会误伤）
-    if (this.sessionBusy || this.intentionalStop || this.processingStop || this.data.busy) {
-      return
-    }
-    this.cleanupRecording({ soft: true })
+    // 系统停麦条/权限层会触发 onHide。此处绝不 stop / discard，
+    // 否则会出现「录不上」或栈回到 step1 后误进场。
+    // 只有用户点结束，或页面真正卸载时才处理录音。
   },
 
   onUnload() {
     this.pageAlive = false
-    // 转写仍在进行时保留 handler，让 onStop 能把结果写入草稿
-    if (this.sessionBusy || this.processingStop) {
+
+    // 转写仍在进行：保留 handler，让 onStop 把结果写入草稿
+    if (this.sessionBusy || this.processingStop || this.intentionalStop) {
       return
     }
-    this.cleanupRecording({ soft: false })
+
+    const recording = this.data.segmentRecording
+      || this.data.continuousState === 'recording'
+      || this.data.continuousState === 'paused'
+      || this.data.segmentStarting
+      || recorder.getIsRecording()
+
+    if (recording) {
+      // 页面被系统打掉时尽量保存，绝不 discard
+      this.pendingStopAction = this.data.mode === 'continuous' ? 'continuous' : 'segment'
+      this.intentionalStop = true
+      this.sessionBusy = true
+      if (recorder.getIsRecording()) {
+        recorder.stop()
+      }
+      return
+    }
+
+    this.clearContinuousTimer()
+    this.clearSegmentAutoStopTimer()
     recorder.clearHandlers()
   },
 
@@ -182,62 +206,6 @@ Page({
   setSessionBusy(busy) {
     this.sessionBusy = !!busy
     this.safeSetData({ busy: !!busy })
-  },
-
-  cleanupRecording(options = {}) {
-    const soft = !!options.soft
-    this.clearContinuousTimer()
-    this.clearSegmentAutoStopTimer()
-
-    if (this.processingStop || this.sessionBusy || this.intentionalStop || this.data.busy) {
-      return
-    }
-
-    const recording = this.data.segmentRecording
-      || this.data.continuousState === 'recording'
-      || this.data.continuousState === 'paused'
-      || recorder.getIsRecording()
-
-    if (!recording) {
-      this.pendingStopAction = ''
-      return
-    }
-
-    if (soft) {
-      // 正在录音时：短暂 onHide（停麦条/权限层）一律升格为正式停录+转写，禁止 discard
-      const inRecordUi = this.data.segmentRecording
-        || this.data.continuousState === 'recording'
-        || this.data.continuousState === 'paused'
-        || recorder.getIsRecording()
-
-      if (
-        inRecordUi
-        || this.pendingStopAction === 'segment'
-        || this.pendingStopAction === 'continuous'
-      ) {
-        if (this.pendingStopAction !== 'segment' && this.pendingStopAction !== 'continuous') {
-          this.pendingStopAction = this.data.mode === 'continuous' ? 'continuous' : 'segment'
-        }
-        this.intentionalStop = true
-        this.sessionBusy = true
-        if (recorder.getIsRecording()) {
-          recorder.stop()
-        }
-        return
-      }
-
-      this.pendingStopAction = 'discard'
-      recorder.stop()
-      this.safeSetData({
-        segmentRecording: false,
-        segmentStarting: false,
-        continuousState: this.data.fullAudioUrl ? 'finished' : 'idle',
-      })
-      return
-    }
-
-    this.pendingStopAction = this.data.mode === 'continuous' ? 'continuous' : 'segment'
-    recorder.stop()
   },
 
   clearSegmentAutoStopTimer() {
@@ -615,22 +583,41 @@ Page({
   },
 
   stopSegmentRecord() {
-    if (!this.data.segmentRecording && !recorder.getIsRecording()) {
+    if (
+      !this.data.segmentRecording
+      && !this.data.segmentStarting
+      && !recorder.getIsRecording()
+    ) {
       return
     }
     this.clearSegmentAutoStopTimer()
-    // 必须先同步上锁，再 stop；否则 onHide 会把 action 改成 discard
+    // 先同步上锁再 stop，保证 onStop 走转写
     this.intentionalStop = true
     this.pendingStopAction = 'segment'
     this.setSessionBusy(true)
+    this.safeSetData({
+      segmentRecording: false,
+      segmentStarting: false,
+    })
     const stopped = recorder.stop()
     if (!stopped) {
-      this.intentionalStop = false
-      this.setSessionBusy(false)
-      this.safeSetData({
-        segmentRecording: false,
-        segmentStarting: false,
-      })
+      // onStart 尚未到位时强制再停一次；仍无回调则解锁避免卡死
+      try {
+        wx.getRecorderManager().stop()
+      } catch (error) {
+        // ignore
+      }
+      setTimeout(() => {
+        if (!this.processingStop && this.intentionalStop && this.sessionBusy) {
+          this.intentionalStop = false
+          this.pendingStopAction = ''
+          this.setSessionBusy(false)
+          wx.showToast({
+            title: '没能结束录音，请再点一次开始',
+            icon: 'none',
+          })
+        }
+      }, 2500)
     }
   },
 
@@ -884,8 +871,26 @@ Page({
     this.setSessionBusy(true)
     const stopped = recorder.stop()
     if (!stopped) {
-      this.intentionalStop = false
-      this.setSessionBusy(false)
+      try {
+        wx.getRecorderManager().stop()
+      } catch (error) {
+        // ignore
+      }
+      setTimeout(() => {
+        if (!this.processingStop && this.intentionalStop && this.sessionBusy) {
+          this.intentionalStop = false
+          this.pendingStopAction = ''
+          this.setSessionBusy(false)
+          this.safeSetData({
+            continuousState: this.data.fullAudioUrl ? 'finished' : 'idle',
+            continuousLabel: this.data.fullAudioUrl ? '已完成一段录音，可再录或修改文字' : '尚未开始',
+          })
+          wx.showToast({
+            title: '没能结束录音，请再试一次',
+            icon: 'none',
+          })
+        }
+      }, 2500)
     }
   },
 

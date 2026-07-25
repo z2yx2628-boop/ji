@@ -1,7 +1,8 @@
+const fontSizeBehavior = require('../../behaviors/fontSize')
 const { request, uploadFile } = require('../../utils/request')
 const { ensureLogin } = require('../../utils/auth')
 const { getDraft, saveDraft } = require('../../utils/draft')
-const { markOnboardingCompleted, hasEnteredApp } = require('../../utils/onboarding')
+const { markOnboardingCompleted, beginCreateSession } = require('../../utils/onboarding')
 const localLandmarks = require('../../data/landmarks')
 const {
   getCustomCommonIds,
@@ -153,6 +154,8 @@ function filterLandmarks(list, category, keyword, commonIds) {
 }
 
 Page({
+  behaviors: [fontSizeBehavior],
+
   data: {
     loading: true,
     recognizing: false,
@@ -201,16 +204,11 @@ Page({
   onShow() {
     const draft = getDraft()
 
-    // 记录记忆是 Tab 页：只要进过应用就允许停留，绝不 reLaunch 回引导入场页
-    // （录音结束回到 step1 时，曾因 !onboardingCompleted 误 reLaunch /pages/index/index）
-    if (hasEnteredApp()) {
-      markOnboardingCompleted('step1-onShow')
-    } else {
-      console.error('[step1] relaunch onboarding: fresh install, no role/draft')
-      wx.reLaunch({
-        url: '/pages/index/index',
-      })
-      return
+    // 记录记忆是 Tab 页：绝对不要 reLaunch 回引导入场页。
+    // 录音结束/系统停麦条会把栈打回本页；旧逻辑在此误踢 /pages/index/index。
+    markOnboardingCompleted('step1-onShow')
+    if (draft && draft.landmarkId) {
+      beginCreateSession('step1-onShow-draft')
     }
 
     this.refreshRoleUi()
@@ -362,8 +360,8 @@ Page({
   applySelectedLandmark(landmark, clearStory) {
     const draft = getDraft() || {}
 
-    // 选地标即视为进入创作，防止后续录音生命周期误判「未引导」踢回入场页
-    markOnboardingCompleted('select-landmark')
+    // 选地标即进入创作会话，录音生命周期中禁止踢回入场页
+    beginCreateSession('select-landmark')
 
     this.setData({
       selectedId: landmark.id,

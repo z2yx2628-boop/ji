@@ -9,6 +9,7 @@
 ### 高价值能力（可配置真实服务）
 
 - 文本润色：`DASHSCOPE_API_KEY`（通义千问）
+- 海报 AI 生图背景：`DASHSCOPE_API_KEY` + 模型 `qwen-image-plus`（可改 `DASHSCOPE_IMAGE_MODEL`）
 - 地标识图：`BAIDU_API_KEY` + `BAIDU_SECRET_KEY`
 - 语音转写（ASR）：`TENCENT_SECRET_ID` + `TENCENT_SECRET_KEY`
 - 语音朗读（TTS）：`DASHSCOPE_API_KEY` + 模型 `qwen-audio-3.0-tts-flash`
@@ -50,6 +51,16 @@ cd D:\京忆成章\server
 1. 打开微信开发者工具，导入 `D:\京忆成章`
 2. 详情 → 本地设置：勾选「不校验合法域名…」
 3. 编译运行
+
+## 真机预览（扫码）
+
+1. 先在电脑启动后端（见上方），并确认 `utils/config.js` 的 `lanHost` 为本机局域网 IP（当前示例为 `172.20.10.5`）
+2. 手机与电脑同一 Wi‑Fi / 热点
+3. 开发者工具点「预览」，用微信扫二维码
+4. 若提示主包过大：项目已忽略 `server/`，并压缩了图片；可再点一次「编译」后重试预览
+5. 若报 `*.tmp.jpg` ENOENT：点菜单「工具 → 清除缓存 → 清除文件缓存/全部清除」，关闭并重新打开项目后再预览
+
+说明：预览二维码由微信开发者工具生成，不是小程序页面里的海报码。
 
 ## 演示路径
 

@@ -4,6 +4,14 @@
  */
 const ONBOARDING_KEY = 'onboardingCompleted'
 
+function getAppSafe() {
+  try {
+    return getApp()
+  } catch (error) {
+    return null
+  }
+}
+
 function isOnboardingCompleted() {
   return !!wx.getStorageSync(ONBOARDING_KEY)
 }
@@ -16,10 +24,37 @@ function markOnboardingCompleted(reason) {
 }
 
 /**
- * 是否已进入过应用（有身份/隐私同意/引导标记/创作草稿任一即可）。
+ * 内存级创作会话：不依赖 storage，录音生命周期中即使 storage 短暂读空
+ * 也视为已进入应用，禁止踢回引导入场页。
+ */
+function beginCreateSession(reason) {
+  const app = getAppSafe()
+  if (app && app.globalData) {
+    app.globalData.inCreateFlow = true
+  }
+  markOnboardingCompleted(reason || 'create-session')
+}
+
+function endCreateSession() {
+  const app = getAppSafe()
+  if (app && app.globalData) {
+    app.globalData.inCreateFlow = false
+  }
+}
+
+function isCreateSessionActive() {
+  const app = getAppSafe()
+  return !!(app && app.globalData && app.globalData.inCreateFlow)
+}
+
+/**
+ * 是否已进入过应用（有身份/隐私同意/引导标记/创作草稿/创作会话任一即可）。
  * 用于禁止创作 Tab 误踢回引导入场页。
  */
 function hasEnteredApp() {
+  if (isCreateSessionActive()) {
+    return true
+  }
   if (isOnboardingCompleted()) {
     return true
   }
@@ -44,5 +79,8 @@ module.exports = {
   ONBOARDING_KEY,
   isOnboardingCompleted,
   markOnboardingCompleted,
+  beginCreateSession,
+  endCreateSession,
+  isCreateSessionActive,
   hasEnteredApp,
 }

@@ -6,7 +6,7 @@
     aria-hidden="true"
   />
 
-  <view class="page">
+  <view class="page {{fontClass}}">
   <view class="progress-row" aria-label="记录进度">
     <view class="progress-item">
       <text class="progress-num">1</text>
@@ -29,42 +29,108 @@
 
   <view class="memory-card">
     <view class="card-seal">
-      <text class="card-seal-text">忆</text>
+      <text class="card-seal-text">{{sealChar || '忆'}}</text>
     </view>
     <text class="card-landmark">{{landmarkName}}</text>
     <text class="card-nick">{{nickName}}</text>
     <text class="card-decade" wx:if="{{decadeLabel}}">{{decadeLabel}}</text>
     <text class="card-quote" wx:if="{{goldenQuote}}">「{{goldenQuote}}」</text>
-    <text class="card-body">{{displayText}}</text>
+    <view class="card-body-wrap" bindtap="toggleBodyExpand">
+      <view class="card-body {{bodyNeedExpand && !bodyExpanded ? 'is-collapsed' : ''}}">{{displayText}}</view>
+      <text class="expand-toggle" wx:if="{{bodyNeedExpand}}">
+        {{bodyExpanded ? '收起' : '内容较长，点击展开'}}
+      </text>
+    </view>
     <text class="card-footer">内容为老人口述整理 · AI不编造</text>
   </view>
 
   <view class="section-card">
     <text class="section-label">记忆海报</text>
-    <text class="section-heading">生成一张可保存分享的复古海报</text>
+    <text class="section-heading">根据你的讲述内容个性化生成</text>
+
+    <view class="poster-insight" wx:if="{{recommendReason || moodTags.length}}">
+      <text class="poster-insight-title">
+        {{personalizing ? '正在分析讲述内容…' : '已根据语音讲述个性化'}}
+      </text>
+      <text class="poster-insight-desc" wx:if="{{recommendReason}}">{{recommendReason}}</text>
+      <view class="mood-tag-row" wx:if="{{moodTags.length}}">
+        <text
+          wx:for="{{moodTags}}"
+          wx:key="*this"
+          class="mood-tag"
+        >{{item}}</text>
+      </view>
+      <text
+        wx:if="{{recommendedTemplateId && recommendedTemplateId !== templateId}}"
+        class="poster-insight-link"
+        bindtap="useRecommendedTemplate"
+      >改用推荐模板</text>
+    </view>
+
+    <view class="quote-edit">
+      <text class="quote-edit-label">海报金句（可改）</text>
+      <input
+        class="quote-edit-input"
+        maxlength="40"
+        value="{{goldenQuote}}"
+        placeholder="将从讲述中自动提炼"
+        bindinput="onQuoteInput"
+      />
+    </view>
+
+    <view class="ai-bg-row">
+      <view class="ai-bg-copy" bindtap="toggleAiBackground">
+        <text class="ai-bg-title">{{useAiBackground ? 'AI 生图背景：开' : 'AI 生图背景：关'}}</text>
+        <text class="ai-bg-desc">{{aiBackgroundHint}}</text>
+      </view>
+      <text
+        class="ai-bg-refresh"
+        wx:if="{{useAiBackground}}"
+        bindtap="regenerateAiBackground"
+      >重绘背景</text>
+    </view>
+
+    <image
+      wx:if="{{useAiBackground && aiBackgroundUrl}}"
+      class="ai-bg-preview"
+      src="{{aiBackgroundUrl}}"
+      mode="aspectFill"
+      aria-label="AI 背景预览"
+    />
 
     <view class="template-row">
       <button
         wx:for="{{templates}}"
         wx:key="id"
-        class="template-chip {{templateId === item.id ? 'template-chip-active' : ''}}"
+        class="template-chip {{templateId === item.id ? 'template-chip-active' : ''}} {{recommendedTemplateId === item.id ? 'template-chip-recommended' : ''}}"
         data-id="{{item.id}}"
         bindtap="selectTemplate"
       >
-        {{item.name}}
+        {{item.name}}{{recommendedTemplateId === item.id ? ' · 荐' : ''}}
       </button>
     </view>
 
-    <image
+    <view
       wx:if="{{posterTempPath}}"
-      class="poster-preview"
-      src="{{posterTempPath}}"
-      mode="widthFix"
-      show-menu-by-longpress
-    />
+      class="poster-preview-wrap {{posterExpanded ? 'is-expanded' : ''}}"
+      bindtap="togglePosterExpand"
+    >
+      <image
+        class="poster-preview"
+        src="{{posterTempPath}}"
+        mode="widthFix"
+        show-menu-by-longpress
+      />
+      <view class="poster-expand-bar">
+        <view class="poster-fade" wx:if="{{!posterExpanded}}"></view>
+        <text class="expand-toggle poster-expand-toggle">
+          {{posterExpanded ? '收起海报' : '点击展开完整海报'}}
+        </text>
+      </view>
+    </view>
 
     <view wx:else class="poster-placeholder">
-      <text class="poster-placeholder-text">点击下方按钮生成海报预览</text>
+      <text class="poster-placeholder-text">将按讲述语气、金句、年代与照片生成海报</text>
     </view>
 
     <button
@@ -72,7 +138,7 @@
       bindtap="generatePoster"
       loading="{{posterGenerating}}"
     >
-      {{posterTempPath ? '重新生成海报' : '生成记忆海报'}}
+      {{posterTempPath ? '按讲述内容重新生成' : '生成个性化海报'}}
     </button>
 
     <button

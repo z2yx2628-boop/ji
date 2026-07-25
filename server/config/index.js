@@ -41,6 +41,8 @@ const config = Object.freeze({
     ttsVoice: process.env.DASHSCOPE_TTS_VOICE || 'longanhuan_v3.6',
     // 语音识别（无腾讯云密钥时使用）：https://help.aliyun.com/zh/model-studio/qwen-asr-api-reference
     asrModel: process.env.DASHSCOPE_ASR_MODEL || 'qwen3-asr-flash',
+    // 海报背景文生图：https://help.aliyun.com/zh/model-studio/qwen-image-api
+    imageModel: process.env.DASHSCOPE_IMAGE_MODEL || 'qwen-image-plus',
   }),
   baiduAI: Object.freeze({
     apiKey: process.env.BAIDU_API_KEY || '',

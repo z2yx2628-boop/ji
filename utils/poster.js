@@ -144,6 +144,131 @@ function drawQrPlaceholder(ctx, x, y, size, theme) {
   ctx.restore()
 }
 
+function drawPhotoFrame(ctx, image, x, y, width, height, theme) {
+  if (!image) {
+    return
+  }
+
+  ctx.save()
+  ctx.fillStyle = '#FFFDF8'
+  fillRoundRect(ctx, x, y, width, height, 18)
+  ctx.strokeStyle = theme.border
+  ctx.lineWidth = 3
+  strokeRoundRect(ctx, x, y, width, height, 18)
+
+  const inset = 10
+  const iw = width - inset * 2
+  const ih = height - inset * 2
+  const imgRatio = (image.width || 1) / (image.height || 1)
+  const boxRatio = iw / ih
+  let dw = iw
+  let dh = ih
+  let dx = x + inset
+  let dy = y + inset
+
+  if (imgRatio > boxRatio) {
+    dh = ih
+    dw = ih * imgRatio
+    dx = x + inset - (dw - iw) / 2
+  } else {
+    dw = iw
+    dh = iw / imgRatio
+    dy = y + inset - (dh - ih) / 2
+  }
+
+  ctx.beginPath()
+  const r = 12
+  const cx = x + inset
+  const cy = y + inset
+  ctx.moveTo(cx + r, cy)
+  ctx.arcTo(cx + iw, cy, cx + iw, cy + ih, r)
+  ctx.arcTo(cx + iw, cy + ih, cx, cy + ih, r)
+  ctx.arcTo(cx, cy + ih, cx, cy, r)
+  ctx.arcTo(cx, cy, cx + iw, cy, r)
+  ctx.closePath()
+  ctx.clip()
+  ctx.drawImage(image, dx, dy, dw, dh)
+  ctx.restore()
+}
+
+function drawMoodTags(ctx, tags, x, y, maxWidth, theme) {
+  const list = Array.isArray(tags) ? tags.filter(Boolean).slice(0, 3) : []
+  if (!list.length) {
+    return 0
+  }
+
+  let cursorX = x
+  const tagH = 36
+  ctx.font = 'bold 22px sans-serif'
+  list.forEach((tag) => {
+    const label = String(tag).slice(0, 8)
+    const tagW = ctx.measureText(label).width + 24
+    if (cursorX + tagW > x + maxWidth) {
+      return
+    }
+    ctx.fillStyle = 'rgba(139, 69, 19, 0.08)'
+    fillRoundRect(ctx, cursorX, y, tagW, tagH, 10)
+    ctx.strokeStyle = theme.border
+    ctx.lineWidth = 1.5
+    strokeRoundRect(ctx, cursorX, y, tagW, tagH, 10)
+    ctx.fillStyle = theme.accent
+    ctx.textAlign = 'left'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(label, cursorX + 12, y + tagH / 2 + 1)
+    cursorX += tagW + 12
+  })
+  return tagH + 16
+}
+
+function drawCoverBackground(ctx, image, width, height, theme) {
+  if (!image) {
+    return false
+  }
+
+  const imgRatio = (image.width || 1) / (image.height || 1)
+  const boxRatio = width / height
+  let dw = width
+  let dh = height
+  let dx = 0
+  let dy = 0
+
+  if (imgRatio > boxRatio) {
+    dh = height
+    dw = height * imgRatio
+    dx = (width - dw) / 2
+  } else {
+    dw = width
+    dh = width / imgRatio
+    dy = (height - dh) / 2
+  }
+
+  ctx.drawImage(image, dx, dy, dw, dh)
+
+  // 轻量宣纸罩层：保留 AI 画面主体，只提亮文字区可读性
+  const veil = ctx.createLinearGradient(0, 0, 0, height)
+  veil.addColorStop(0, 'rgba(247, 240, 228, 0.42)')
+  veil.addColorStop(0.35, 'rgba(247, 240, 228, 0.18)')
+  veil.addColorStop(0.62, 'rgba(247, 240, 228, 0.28)')
+  veil.addColorStop(1, 'rgba(232, 217, 196, 0.55)')
+  ctx.fillStyle = veil
+  ctx.fillRect(0, 0, width, height)
+
+  const edge = ctx.createRadialGradient(
+    width / 2,
+    height / 2,
+    Math.min(width, height) * 0.25,
+    width / 2,
+    height / 2,
+    Math.max(width, height) * 0.75
+  )
+  edge.addColorStop(0, 'rgba(52, 39, 31, 0)')
+  edge.addColorStop(1, 'rgba(52, 39, 31, 0.22)')
+  ctx.fillStyle = edge
+  ctx.fillRect(0, 0, width, height)
+
+  return true
+}
+
 function drawPoster(ctx, options = {}) {
   const theme = TEMPLATES.find((item) => item.id === options.templateId) || TEMPLATES[0]
   const width = POSTER_WIDTH
@@ -153,14 +278,22 @@ function drawPoster(ctx, options = {}) {
   const bodyText = options.bodyText || ''
   const goldenQuote = String(options.goldenQuote || '').trim()
   const decadeLabel = formatDecadeLabel(options.decade)
+  const sealChar = String(options.sealChar || '忆').slice(0, 1) || '忆'
+  const subtitle = String(options.subtitle || '').trim()
+  const moodTags = Array.isArray(options.moodTags) ? options.moodTags : []
+  const photoImage = options.photoImage || null
+  const backgroundImage = options.backgroundImage || null
 
   ctx.clearRect(0, 0, width, height)
 
-  const gradient = ctx.createLinearGradient(0, 0, 0, height)
-  gradient.addColorStop(0, theme.bgTop)
-  gradient.addColorStop(1, theme.bgBottom)
-  ctx.fillStyle = gradient
-  ctx.fillRect(0, 0, width, height)
+  const usedAiBackground = drawCoverBackground(ctx, backgroundImage, width, height, theme)
+  if (!usedAiBackground) {
+    const gradient = ctx.createLinearGradient(0, 0, 0, height)
+    gradient.addColorStop(0, theme.bgTop)
+    gradient.addColorStop(1, theme.bgBottom)
+    ctx.fillStyle = gradient
+    ctx.fillRect(0, 0, width, height)
+  }
 
   // subtle paper grain lines
   ctx.strokeStyle = 'rgba(139, 69, 19, 0.05)'
@@ -182,7 +315,7 @@ function drawPoster(ctx, options = {}) {
   ctx.lineWidth = 2
   strokeRoundRect(ctx, 42, 42, width - 84, height - 84, 22)
 
-  // seal
+  // seal — 用地标印字个性化
   const sealSize = 88
   const sealX = width - 48 - sealSize
   const sealY = 72
@@ -195,7 +328,7 @@ function drawPoster(ctx, options = {}) {
   ctx.font = 'bold 48px STKaiti, KaiTi, serif'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillText('忆', 0, 2)
+  ctx.fillText(sealChar, 0, 2)
   ctx.restore()
 
   // landmark
@@ -212,11 +345,13 @@ function drawPoster(ctx, options = {}) {
   let metaY = 88 + Math.min(landmarkLines.length, 2) * 66 + 18
   ctx.fillStyle = theme.accent
   ctx.font = 'bold 30px sans-serif'
+  ctx.textBaseline = 'top'
   ctx.fillText(nickName, 72, metaY)
 
   if (decadeLabel) {
     const nickWidth = ctx.measureText(nickName).width
     const tagX = 72 + nickWidth + 20
+    ctx.font = 'bold 26px sans-serif'
     const tagW = ctx.measureText(decadeLabel).width + 28
     ctx.fillStyle = 'rgba(139, 69, 19, 0.08)'
     fillRoundRect(ctx, tagX, metaY - 6, tagW, 42, 12)
@@ -224,27 +359,52 @@ function drawPoster(ctx, options = {}) {
     ctx.lineWidth = 2
     strokeRoundRect(ctx, tagX, metaY - 6, tagW, 42, 12)
     ctx.fillStyle = theme.accent
-    ctx.font = 'bold 26px sans-serif'
     ctx.fillText(decadeLabel, tagX + 14, metaY + 2)
   }
 
+  let cursorY = metaY + 56
+
+  // mood tags from voice content
+  const tagsHeight = drawMoodTags(ctx, moodTags, 72, cursorY, width - 160, theme)
+  if (tagsHeight) {
+    cursorY += tagsHeight
+  }
+
+  if (subtitle) {
+    ctx.fillStyle = theme.muted
+    ctx.font = '24px sans-serif'
+    ctx.textAlign = 'left'
+    ctx.textBaseline = 'top'
+    ctx.fillText(subtitle.slice(0, 28), 72, cursorY)
+    cursorY += 38
+  }
+
+  // photo from recording step
+  if (photoImage) {
+    drawPhotoFrame(ctx, photoImage, 64, cursorY, width - 128, 220, theme)
+    cursorY += 240
+  }
+
   // golden quote
-  let panelY = metaY + 70
   if (goldenQuote) {
     ctx.fillStyle = theme.accent
     ctx.font = 'bold 30px STKaiti, KaiTi, serif'
     ctx.textAlign = 'left'
+    ctx.textBaseline = 'top'
     const quoteLines = wrapText(ctx, `「${goldenQuote}」`, width - 160)
     quoteLines.slice(0, 2).forEach((line, index) => {
-      ctx.fillText(line, 72, panelY + index * 40)
+      ctx.fillText(line, 72, cursorY + index * 40)
     })
-    panelY += Math.min(quoteLines.length, 2) * 40 + 28
+    cursorY += Math.min(quoteLines.length, 2) * 40 + 22
   }
 
-  // body panel
+  // footer first so body panel can size against remaining space
+  const footerY = height - 210
   const panelX = 64
   const panelW = width - 128
-  const panelH = goldenQuote ? 560 : 640
+  const panelGap = 22
+  const panelY = cursorY
+  const panelH = Math.max(180, footerY - panelGap - panelY)
   ctx.fillStyle = theme.panel
   fillRoundRect(ctx, panelX, panelY, panelW, panelH, 24)
   ctx.strokeStyle = theme.border
@@ -254,24 +414,46 @@ function drawPoster(ctx, options = {}) {
   ctx.fillStyle = theme.ink
   ctx.font = '32px sans-serif'
   ctx.textAlign = 'left'
+  ctx.textBaseline = 'top'
   const bodyLines = wrapText(ctx, bodyText, panelW - 56)
-  const maxLines = goldenQuote ? 13 : 16
-  const lineHeight = 52
-  bodyLines.slice(0, maxLines).forEach((line, index) => {
-    ctx.fillText(line, panelX + 28, panelY + 36 + index * lineHeight)
+  const lineHeight = 46
+  const paddingY = 28
+  const usableH = panelH - paddingY * 2
+  const maxLines = Math.max(1, Math.floor(usableH / lineHeight))
+  const truncated = bodyLines.length > maxLines
+  const visibleCount = truncated ? Math.max(1, maxLines - 1) : Math.min(bodyLines.length, maxLines)
+
+  ctx.save()
+  ctx.beginPath()
+  const clipR = 20
+  const cx = panelX + 8
+  const cy = panelY + 8
+  const cw = panelW - 16
+  const ch = panelH - 16
+  ctx.moveTo(cx + clipR, cy)
+  ctx.arcTo(cx + cw, cy, cx + cw, cy + ch, clipR)
+  ctx.arcTo(cx + cw, cy + ch, cx, cy + ch, clipR)
+  ctx.arcTo(cx, cy + ch, cx, cy, clipR)
+  ctx.arcTo(cx, cy, cx + cw, cy, clipR)
+  ctx.closePath()
+  ctx.clip()
+
+  bodyLines.slice(0, visibleCount).forEach((line, index) => {
+    ctx.fillText(line, panelX + 28, panelY + paddingY + index * lineHeight)
   })
-  if (bodyLines.length > maxLines) {
+  if (truncated) {
     ctx.fillStyle = theme.muted
-    ctx.fillText('……', panelX + 28, panelY + 36 + maxLines * lineHeight)
+    ctx.fillText('……', panelX + 28, panelY + paddingY + visibleCount * lineHeight)
   }
+  ctx.restore()
 
   // footer: qr placeholder + slogan
-  const footerY = height - 210
   drawQrPlaceholder(ctx, 72, footerY, 120, theme)
 
   ctx.fillStyle = theme.accent
   ctx.font = 'bold 28px sans-serif'
   ctx.textAlign = 'left'
+  ctx.textBaseline = 'top'
   ctx.fillText('扫码听原声', 214, footerY + 28)
 
   ctx.fillStyle = theme.muted
@@ -286,7 +468,63 @@ function drawPoster(ctx, options = {}) {
     width,
     height,
     templateId: theme.id,
+    usedAiBackground,
   }
+}
+
+function downloadToTempPath(src) {
+  return new Promise((resolve) => {
+    if (!src) {
+      resolve('')
+      return
+    }
+
+    // 本地临时路径可直接用于 canvas
+    if (src.indexOf('wxfile://') === 0 || src.indexOf('http://tmp/') === 0) {
+      resolve(src)
+      return
+    }
+
+    // 非 http(s) 的本地路径直接使用
+    if (!/^https?:\/\//i.test(src)) {
+      resolve(src)
+      return
+    }
+
+    wx.downloadFile({
+      url: src,
+      success(res) {
+        if (res.statusCode === 200 && res.tempFilePath) {
+          resolve(res.tempFilePath)
+          return
+        }
+        resolve('')
+      },
+      fail() {
+        resolve('')
+      },
+    })
+  })
+}
+
+function loadCanvasImage(canvas, src) {
+  return new Promise(async (resolve) => {
+    if (!src || !canvas || typeof canvas.createImage !== 'function') {
+      resolve(null)
+      return
+    }
+
+    const localSrc = await downloadToTempPath(src)
+    if (!localSrc) {
+      resolve(null)
+      return
+    }
+
+    const image = canvas.createImage()
+    image.onload = () => resolve(image)
+    image.onerror = () => resolve(null)
+    image.src = localSrc
+  })
 }
 
 function getCanvasNode(selector) {
@@ -315,8 +553,31 @@ async function renderPosterToTempFile(options = {}) {
   canvas.height = POSTER_HEIGHT * dpr
 
   const ctx = canvas.getContext('2d')
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
   ctx.scale(dpr, dpr)
-  drawPoster(ctx, options)
+
+  let photoImage = options.photoImage || null
+  if (!photoImage && options.photoUrl) {
+    photoImage = await loadCanvasImage(canvas, options.photoUrl)
+  }
+
+  let backgroundImage = options.backgroundImage || null
+  if (!backgroundImage && options.backgroundUrl) {
+    backgroundImage = await loadCanvasImage(canvas, options.backgroundUrl)
+    if (!backgroundImage) {
+      throw new Error('AI 背景图加载失败，请检查后端静态资源是否可访问')
+    }
+  }
+
+  const drawn = drawPoster(ctx, {
+    ...options,
+    photoImage,
+    backgroundImage,
+  })
+
+  if (options.backgroundUrl && !drawn.usedAiBackground) {
+    throw new Error('AI 背景未能绘制到海报上')
+  }
 
   return new Promise((resolve, reject) => {
     wx.canvasToTempFilePath({

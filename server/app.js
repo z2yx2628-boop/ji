@@ -17,6 +17,9 @@ const aiRoutes = require('./routes/ai');
 const uploadRoutes = require('./routes/upload');
 const socialRoutes = require('./routes/social');
 const commentsRoutes = require('./routes/comments');
+const collectionsRoutes = require('./routes/collections');
+const conversationRoutes = require('./routes/conversations');
+const usersRoutes = require('./routes/users');
 const { ok } = require('./utils/response');
 
 const uploadsDirectory = path.join(__dirname, 'uploads');
@@ -25,6 +28,7 @@ const assetsDirectory = path.join(__dirname, 'assets');
 fs.mkdirSync(path.join(uploadsDirectory, 'photos'), { recursive: true });
 fs.mkdirSync(path.join(uploadsDirectory, 'audio'), { recursive: true });
 fs.mkdirSync(path.join(uploadsDirectory, 'posters'), { recursive: true });
+fs.mkdirSync(path.join(uploadsDirectory, 'poster-bg'), { recursive: true });
 fs.mkdirSync(path.join(assetsDirectory, 'landmarks', 'old'), { recursive: true });
 
 const app = Fastify({
@@ -107,6 +111,9 @@ async function start() {
     await app.register(uploadRoutes);
     await app.register(socialRoutes);
     await app.register(commentsRoutes);
+    await app.register(collectionsRoutes);
+    await app.register(conversationRoutes);
+    await app.register(usersRoutes);
 
     await app.listen({
       port: config.server.port,

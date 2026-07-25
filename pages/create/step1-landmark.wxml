@@ -7,7 +7,7 @@
   />
   <view class="page-veil" aria-hidden="true"></view>
 
-  <view class="page page-pick">
+  <view class="page page-pick {{fontClass}}">
     <app-nav title="记录记忆"></app-nav>
 
     <text class="role-banner" wx:if="{{roleBanner}}">{{roleBanner}}</text>

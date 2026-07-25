@@ -316,8 +316,16 @@ function deleteComment(userId, commentId) {
   if (!comment) {
     return { error: '评论不存在', status: 404 };
   }
-  if (comment.user_id !== userId) {
-    return { error: '无权删除他人评论', status: 403 };
+
+  const memory = db.prepare(`
+    SELECT id, user_id FROM memories WHERE id = ?
+  `).get(comment.memory_id);
+
+  const isAuthor = comment.user_id === userId;
+  const isMemoryOwner = memory && memory.user_id === userId;
+
+  if (!isAuthor && !isMemoryOwner) {
+    return { error: '无权删除该评论', status: 403 };
   }
 
   runInTransaction(() => {

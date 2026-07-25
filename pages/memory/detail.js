@@ -1,3 +1,4 @@
+const fontSizeBehavior = require('../../behaviors/fontSize')
 const { request } = require('../../utils/request')
 const { ensureLogin, getUserInfo } = require('../../utils/auth')
 const config = require('../../utils/config')
@@ -29,7 +30,11 @@ function resolveMediaUrl(url) {
   return url
 }
 
+const BODY_COLLAPSE_LEN = 160
+
 Page({
+  behaviors: [fontSizeBehavior],
+
   data: {
     id: '',
     memory: null,
@@ -54,11 +59,17 @@ Page({
     posterUrl: '',
     photoUrl: '',
     posterSaving: false,
+    posterExpanded: false,
+    bodyExpanded: false,
+    bodyNeedExpand: false,
     comments: [],
     commentText: '',
     commentLoading: false,
     commentSubmitting: false,
     currentUserId: null,
+    isOwner: false,
+    visibilityUpdating: false,
+    deleting: false,
   },
 
   audioCtx: null,
@@ -258,6 +269,24 @@ Page({
     })
   },
 
+  toggleBodyExpand() {
+    if (!this.data.bodyNeedExpand) {
+      return
+    }
+    this.setData({
+      bodyExpanded: !this.data.bodyExpanded,
+    })
+  },
+
+  togglePosterExpand() {
+    if (!this.data.posterUrl) {
+      return
+    }
+    this.setData({
+      posterExpanded: !this.data.posterExpanded,
+    })
+  },
+
   async savePosterToAlbum() {
     if (!this.data.posterUrl || this.data.posterSaving) {
       return
@@ -304,10 +333,13 @@ Page({
     })
 
     try {
+      let sessionUser = null
       try {
-        await ensureLogin()
+        const session = await ensureLogin()
+        sessionUser = (session && session.user) || getUserInfo()
       } catch (error) {
         // 公开记忆无需登录
+        sessionUser = getUserInfo()
       }
 
       const memory = await request({
@@ -322,9 +354,18 @@ Page({
       const polished = memory.polished_text || ''
       const raw = memory.raw_text || ''
 
+      const currentUserId = sessionUser && sessionUser.id
+        ? Number(sessionUser.id)
+        : this.data.currentUserId
+      const isOwner = !!(currentUserId && Number(memory.user_id) === currentUserId)
+
+      const bodyText = String(polished || raw || '').trim()
+
       this.setData({
         memory,
         loading: false,
+        currentUserId,
+        isOwner,
         liked: Boolean(memory.liked),
         favorited: Boolean(memory.favorited),
         likeCount: Number(memory.like_count) || 0,
@@ -338,9 +379,14 @@ Page({
         audioHint: audioUrl ? '可收听原声讲述' : '',
         posterUrl,
         photoUrl,
+        bodyNeedExpand: bodyText.length > BODY_COLLAPSE_LEN,
+        bodyExpanded: false,
+        posterExpanded: false,
       })
 
-      this.loadComments()
+      if (memory.visibility === 'public' || isOwner) {
+        this.loadComments()
+      }
     } catch (error) {
       this.setData({
         loading: false,
@@ -433,6 +479,24 @@ Page({
       return
     }
 
+    const confirmed = await new Promise((resolve) => {
+      wx.showModal({
+        title: '删除留言',
+        content: '确定删除这条留言吗？',
+        confirmText: '删除',
+        confirmColor: '#8b4513',
+        success(res) {
+          resolve(Boolean(res.confirm))
+        },
+        fail() {
+          resolve(false)
+        },
+      })
+    })
+    if (!confirmed) {
+      return
+    }
+
     try {
       await ensureLogin()
       await request({
@@ -444,9 +508,136 @@ Page({
         comments,
         commentCount: Math.max(0, (Number(this.data.commentCount) || 0) - 1),
       })
+      wx.showToast({ title: '已删除', icon: 'success' })
     } catch (error) {
       wx.showToast({
         title: error.message || '删除失败',
+        icon: 'none',
+      })
+    }
+  },
+
+  async deleteMemory() {
+    const memory = this.data.memory
+    if (!memory || !this.data.isOwner || this.data.deleting) {
+      return
+    }
+
+    const confirmed = await new Promise((resolve) => {
+      wx.showModal({
+        title: '删除记忆',
+        content: '删除后不可恢复，相关留言、点赞和收藏也会一并清除。确定删除吗？',
+        confirmText: '删除',
+        confirmColor: '#b42318',
+        success(res) {
+          resolve(Boolean(res.confirm))
+        },
+        fail() {
+          resolve(false)
+        },
+      })
+    })
+    if (!confirmed) {
+      return
+    }
+
+    this.setData({ deleting: true })
+    try {
+      await ensureLogin()
+      await request({
+        url: `/memories/${memory.id}`,
+        method: 'DELETE',
+      })
+
+      this.destroyAudio()
+      this.destroyTts()
+
+      wx.showToast({
+        title: '已删除',
+        icon: 'success',
+      })
+
+      setTimeout(() => {
+        const pages = getCurrentPages()
+        if (pages.length > 1) {
+          wx.navigateBack({
+            fail() {
+              wx.switchTab({ url: '/pages/profile/profile' })
+            },
+          })
+          return
+        }
+        wx.switchTab({ url: '/pages/profile/profile' })
+      }, 500)
+    } catch (error) {
+      this.setData({ deleting: false })
+      wx.showToast({
+        title: error.message || '删除失败',
+        icon: 'none',
+      })
+    }
+  },
+
+  async toggleVisibility() {
+    const memory = this.data.memory
+    if (!memory || !this.data.isOwner || this.data.visibilityUpdating || this.data.deleting) {
+      return
+    }
+
+    const nextVisibility = memory.visibility === 'public' ? 'private' : 'public'
+    const content = nextVisibility === 'public'
+      ? '公开后会出现在记忆广场，其他人可以点赞、收藏和留言。确定公开吗？'
+      : '改为私密后将从记忆广场撤下，仅自己可见。确定改为私密吗？'
+
+    const confirmed = await new Promise((resolve) => {
+      wx.showModal({
+        title: nextVisibility === 'public' ? '公开记忆' : '设为私密',
+        content,
+        confirmText: nextVisibility === 'public' ? '公开' : '设为私密',
+        confirmColor: '#8b4513',
+        success(res) {
+          resolve(Boolean(res.confirm))
+        },
+        fail() {
+          resolve(false)
+        },
+      })
+    })
+    if (!confirmed) {
+      return
+    }
+
+    this.setData({ visibilityUpdating: true })
+    try {
+      await ensureLogin()
+      const result = await request({
+        url: `/memories/${memory.id}/visibility`,
+        method: 'PATCH',
+        data: { visibility: nextVisibility },
+      })
+
+      const updated = (result && result.memory) || {
+        ...memory,
+        visibility: (result && result.visibility) || nextVisibility,
+      }
+
+      this.setData({
+        memory: updated,
+        visibilityUpdating: false,
+      })
+
+      if (updated.visibility === 'public' || this.data.isOwner) {
+        this.loadComments()
+      }
+
+      wx.showToast({
+        title: updated.visibility === 'public' ? '已公开' : '已设为私密',
+        icon: 'success',
+      })
+    } catch (error) {
+      this.setData({ visibilityUpdating: false })
+      wx.showToast({
+        title: error.message || '修改失败',
         icon: 'none',
       })
     }
@@ -570,12 +761,15 @@ Page({
   },
 
   goHome() {
-    // 与 app-nav 一致：回广场，不进引导入场页
-    wx.switchTab({
-      url: '/pages/square/square',
+    // 与 app-nav 一致：回到身份选择首页
+    wx.reLaunch({
+      url: '/pages/index/index',
       fail: () => {
-        wx.reLaunch({
-          url: '/pages/square/square',
+        wx.redirectTo({
+          url: '/pages/index/index',
+          fail: () => {
+            wx.showToast({ title: '暂时无法打开首页', icon: 'none' })
+          },
         })
       },
     })

@@ -1,3 +1,4 @@
+const fontSizeBehavior = require('../../behaviors/fontSize')
 const { request } = require('../../utils/request')
 const { ensureLogin } = require('../../utils/auth')
 const localLandmarks = require('../../data/landmarks')
@@ -29,6 +30,8 @@ function decorateList(landmarks, selectedIds) {
 }
 
 Page({
+  behaviors: [fontSizeBehavior],
+
   data: {
     loading: true,
     landmarks: [],

@@ -8,7 +8,7 @@
     binderror="onBgError"
   />
 
-  <view class="page">
+  <view class="page {{fontClass}}">
     <app-nav title="记忆详情"></app-nav>
 
     <view wx:if="{{loading}}" class="empty-state">
@@ -37,6 +37,30 @@
           <text class="detail-decade" wx:if="{{decadeLabel}}">{{decadeLabel}}</text>
         </view>
 
+        <view class="owner-tools" wx:if="{{isOwner}}">
+          <view class="owner-tools-row">
+            <button
+              class="visibility-toggle {{memory.visibility === 'public' ? 'is-public' : 'is-private'}}"
+              bindtap="toggleVisibility"
+              loading="{{visibilityUpdating}}"
+              disabled="{{visibilityUpdating || deleting}}"
+            >
+              {{memory.visibility === 'public' ? '改为私密' : '公开到广场'}}
+            </button>
+            <button
+              class="visibility-toggle delete-memory-btn"
+              bindtap="deleteMemory"
+              loading="{{deleting}}"
+              disabled="{{deleting || visibilityUpdating}}"
+            >
+              删除记忆
+            </button>
+          </view>
+          <text class="owner-tools-hint">
+            {{memory.visibility === 'public' ? '公开中，可随时收回为仅自己可见' : '私密中，公开后会出现在记忆广场'}}
+          </text>
+        </view>
+
         <text class="detail-quote" wx:if="{{goldenQuote}}">「{{goldenQuote}}」</text>
 
         <image
@@ -48,7 +72,12 @@
           aria-label="查看记录照片"
         />
 
-        <text class="detail-body">{{memory.polished_text || memory.raw_text}}</text>
+        <view class="detail-body-wrap" bindtap="toggleBodyExpand">
+          <view class="detail-body {{bodyNeedExpand && !bodyExpanded ? 'is-collapsed' : ''}}">{{memory.polished_text || memory.raw_text}}</view>
+          <text class="expand-toggle" wx:if="{{bodyNeedExpand}}">
+            {{bodyExpanded ? '收起' : '内容较长，点击展开'}}
+          </text>
+        </view>
 
         <button
           class="audio-button tts-button"
@@ -98,12 +127,23 @@
       <view class="section-card" wx:if="{{posterUrl}}">
         <text class="section-label">记忆海报</text>
         <text class="section-heading">可再次保存到相册分享</text>
-        <image
-          class="poster-image"
-          src="{{posterUrl}}"
-          mode="widthFix"
-          show-menu-by-longpress
-        />
+        <view
+          class="poster-preview-wrap {{posterExpanded ? 'is-expanded' : ''}}"
+          bindtap="togglePosterExpand"
+        >
+          <image
+            class="poster-image"
+            src="{{posterUrl}}"
+            mode="widthFix"
+            show-menu-by-longpress
+          />
+          <view class="poster-expand-bar">
+            <view class="poster-fade" wx:if="{{!posterExpanded}}"></view>
+            <text class="expand-toggle poster-expand-toggle">
+              {{posterExpanded ? '收起海报' : '点击展开完整海报'}}
+            </text>
+          </view>
+        </view>
         <button
           class="audio-button"
           bindtap="savePosterToAlbum"
@@ -128,24 +168,29 @@
         <text class="raw-text">{{memory.raw_text}}</text>
       </view>
 
-      <view class="section-card" wx:if="{{memory.visibility === 'public'}}">
+      <view class="section-card" wx:if="{{memory.visibility === 'public' || isOwner}}">
         <text class="section-label">留言区</text>
         <text class="section-heading">已有 {{commentCount}} 条留言</text>
+        <text class="muted-text" wx:if="{{isOwner && memory.visibility !== 'public'}}">
+          当前为私密记忆，留言区不对他人开放；你仍可管理已有留言
+        </text>
 
-        <textarea
-          class="comment-input"
-          placeholder="写一句想对讲述人说的话"
-          maxlength="200"
-          value="{{commentText}}"
-          bindinput="onCommentInput"
-        />
-        <button
-          class="audio-button"
-          bindtap="submitComment"
-          loading="{{commentSubmitting}}"
-        >
-          发送留言
-        </button>
+        <block wx:if="{{memory.visibility === 'public'}}">
+          <textarea
+            class="comment-input"
+            placeholder="写一句想对讲述人说的话"
+            maxlength="200"
+            value="{{commentText}}"
+            bindinput="onCommentInput"
+          />
+          <button
+            class="audio-button"
+            bindtap="submitComment"
+            loading="{{commentSubmitting}}"
+          >
+            发送留言
+          </button>
+        </block>
 
         <view wx:if="{{commentLoading}}" class="muted-text">正在加载留言…</view>
 
@@ -157,7 +202,7 @@
           <view class="comment-head">
             <text class="comment-nick">{{item.nickName || '匿名用户'}}</text>
             <text
-              wx:if="{{currentUserId && item.userId === currentUserId}}"
+              wx:if="{{currentUserId && (item.userId === currentUserId || isOwner)}}"
               class="comment-delete"
               data-id="{{item.id}}"
               bindtap="deleteComment"
@@ -167,15 +212,24 @@
         </view>
 
         <view wx:if="{{!commentLoading && !comments.length}}" class="muted-text">
-          还没有留言，来写一句吧
+          {{memory.visibility === 'public' ? '还没有留言，来写一句吧' : '暂无留言'}}
         </view>
       </view>
 
       <text class="safety-note">内容为老人口述整理 · AI只整理，不编造 · 公益免费</text>
 
-      <button class="primary-button" bindtap="goCreate">继续记录新的记忆</button>
-      <button class="secondary-button" bindtap="goSquare">返回记忆广场</button>
-      <button class="secondary-button" bindtap="goHome">返回首页</button>
+      <view class="detail-footer-actions">
+        <button class="footer-action-btn footer-action-primary" bindtap="goCreate">继续记录</button>
+        <button class="footer-action-btn" bindtap="goSquare">记忆广场</button>
+        <button class="footer-action-btn" bindtap="goHome">返回首页</button>
+      </view>
+      <button
+        wx:if="{{isOwner}}"
+        class="danger-button"
+        bindtap="deleteMemory"
+        loading="{{deleting}}"
+        disabled="{{deleting || visibilityUpdating}}"
+      >删除这条记忆</button>
     </block>
   </view>
 </view>

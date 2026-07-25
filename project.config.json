@@ -1,8 +1,75 @@
 {
   "compileType": "miniprogram",
   "libVersion": "3.17.0",
+  "projectname": "京忆城章",
+  "description": "京忆城章微信小程序",
   "packOptions": {
-    "ignore": [],
+    "ignore": [
+      {
+        "type": "folder",
+        "value": "server"
+      },
+      {
+        "type": "folder",
+        "value": ".git"
+      },
+      {
+        "type": "folder",
+        "value": "scripts"
+      },
+      {
+        "type": "folder",
+        "value": "node_modules"
+      },
+      {
+        "type": "file",
+        "value": "README.md"
+      },
+      {
+        "type": "file",
+        "value": ".gitignore"
+      },
+      {
+        "type": "glob",
+        "value": "**/*.md"
+      },
+      {
+        "type": "glob",
+        "value": "**/.env"
+      },
+      {
+        "type": "glob",
+        "value": "**/.env.*"
+      },
+      {
+        "type": "glob",
+        "value": "**/*.db"
+      },
+      {
+        "type": "glob",
+        "value": "**/*.db-*"
+      },
+      {
+        "type": "glob",
+        "value": "**/package-lock.json"
+      },
+      {
+        "type": "glob",
+        "value": "**/*.tmp.jpg"
+      },
+      {
+        "type": "glob",
+        "value": "**/*.tmp.*"
+      },
+      {
+        "type": "suffix",
+        "value": ".tmp.jpg"
+      },
+      {
+        "type": "file",
+        "value": "assets/images/splash-beijing-memory.tmp.jpg"
+      }
+    ],
     "include": []
   },
   "setting": {
@@ -30,7 +97,10 @@
     "swc": false,
     "disableSWC": true,
     "disableUseStrict": false,
-    "useCompilerPlugins": false
+    "useCompilerPlugins": false,
+    "bigPackageSizeSupport": true,
+    "ignoreDevUnusedFiles": true,
+    "ignoreCodeQuality": true
   },
   "condition": {},
   "editorSetting": {

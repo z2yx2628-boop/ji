@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "联系人",
+  "navigationBarBackgroundColor": "#F5F0E6",
+  "backgroundColor": "#F5F0E6",
+  "backgroundTextStyle": "dark",
+  "enablePullDownRefresh": true
+}

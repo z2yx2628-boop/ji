@@ -110,6 +110,16 @@
           <text class="menu-label">我的收藏</text>
           <text class="menu-arrow">›</text>
         </view>
+        <view class="menu-row" bindtap="goAnthology">
+          <text class="menu-label">记忆合集</text>
+          <text class="menu-value">自动整理 / 自建</text>
+          <text class="menu-arrow">›</text>
+        </view>
+        <view class="menu-row" bindtap="goOnboardingHome">
+          <text class="menu-label">身份与使用说明</text>
+          <text class="menu-value">重新选择</text>
+          <text class="menu-arrow">›</text>
+        </view>
         <view
           class="menu-row"
           wx:if="{{canManageCommon}}"
@@ -198,6 +208,11 @@
               </view>
               <text class="memory-excerpt">{{item.excerpt || item.polished_text || item.raw_text}}</text>
             </view>
+            <text
+              class="memory-delete"
+              data-id="{{item.id}}"
+              catchtap="deleteMemory"
+            >删除</text>
             <text class="memory-arrow">›</text>
           </view>
         </view>

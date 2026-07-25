@@ -1,0 +1,27 @@
+/**
+ * 全局字号缩放（挂在页面内容根节点 class="{{fontClass}}"）
+ * 使用 transform 保证安卓 / iOS 微信表现一致，不叠加嵌套放大。
+ */
+
+.font-normal,
+.font-large,
+.font-xlarge {
+  box-sizing: border-box;
+  transform-origin: top left;
+}
+
+.font-large {
+  width: 89.2857%;
+  transform: scale(1.12);
+}
+
+.font-xlarge {
+  width: 80%;
+  transform: scale(1.25);
+}
+
+/* 外层壳避免放大后横向溢出 */
+.page-shell,
+.chat-shell {
+  overflow-x: hidden;
+}

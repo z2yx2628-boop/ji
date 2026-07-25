@@ -129,6 +129,126 @@
   text-align: left;
 }
 
+.poster-insight {
+  margin-top: 20rpx;
+  padding: 22rpx 24rpx;
+  border: 2rpx solid rgba(196, 168, 130, 0.55);
+  border-radius: 18rpx;
+  background: rgba(255, 250, 243, 0.88);
+}
+
+.poster-insight-title {
+  display: block;
+  color: #8b4513;
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.poster-insight-desc {
+  display: block;
+  margin-top: 10rpx;
+  color: #75665c;
+  font-size: 26rpx;
+  line-height: 1.5;
+}
+
+.poster-insight-link {
+  display: inline-block;
+  margin-top: 14rpx;
+  color: #8b4513;
+  font-size: 26rpx;
+  font-weight: 700;
+}
+
+.mood-tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 14rpx;
+}
+
+.mood-tag {
+  padding: 6rpx 16rpx;
+  border: 2rpx solid rgba(139, 69, 19, 0.22);
+  border-radius: 12rpx;
+  background: rgba(139, 69, 19, 0.06);
+  color: #8b4513;
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.ai-bg-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-top: 22rpx;
+  padding: 20rpx 22rpx;
+  border: 2rpx solid rgba(47, 125, 89, 0.28);
+  border-radius: 16rpx;
+  background: rgba(47, 125, 89, 0.06);
+}
+
+.ai-bg-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.ai-bg-title {
+  display: block;
+  color: #2f7d59;
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.ai-bg-desc {
+  display: block;
+  margin-top: 8rpx;
+  color: #75665c;
+  font-size: 24rpx;
+  line-height: 1.45;
+}
+
+.ai-bg-refresh {
+  flex: none;
+  padding: 12rpx 18rpx;
+  border: 2rpx solid rgba(47, 125, 89, 0.35);
+  border-radius: 12rpx;
+  color: #2f7d59;
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.ai-bg-preview {
+  display: block;
+  width: 100%;
+  height: 280rpx;
+  margin-top: 16rpx;
+  border: 2rpx solid #dfd3c4;
+  border-radius: 16rpx;
+  background: #f3ebe1;
+}
+
+.quote-edit {
+  margin-top: 22rpx;
+}
+
+.quote-edit-label {
+  display: block;
+  color: #75665c;
+  font-size: 26rpx;
+  font-weight: 700;
+}
+
+.quote-edit-input {
+  margin-top: 12rpx;
+  padding: 18rpx 22rpx;
+  border: 2rpx solid #ded1c2;
+  border-radius: 16rpx;
+  background: rgba(255, 253, 248, 0.96);
+  color: #34271f;
+  font-size: 30rpx;
+}
+
 .template-row {
   display: flex;
   flex-wrap: wrap;
@@ -153,13 +273,92 @@
   color: #8b4513;
 }
 
-.poster-preview {
-  display: block;
+.template-chip-recommended:not(.template-chip-active) {
+  border-color: rgba(47, 125, 89, 0.45);
+  color: #2f7d59;
+}
+
+.card-body-wrap {
   width: 100%;
+  margin-top: 28rpx;
+  text-align: left;
+}
+
+.card-body {
+  margin-top: 0;
+  color: #34271f;
+  font-size: 32rpx;
+  line-height: 1.75;
+  text-align: left;
+  white-space: pre-wrap;
+  width: 100%;
+}
+
+.card-body.is-collapsed {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  white-space: normal;
+}
+
+.expand-toggle {
+  display: block;
+  margin-top: 16rpx;
+  color: #8b4513;
+  font-size: 28rpx;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.poster-preview-wrap {
+  position: relative;
+  width: 100%;
+  max-height: 520rpx;
   margin-top: 24rpx;
+  overflow: hidden;
   border: 2rpx solid #dfd3c4;
   border-radius: 20rpx;
   background: #fffdf8;
+}
+
+.poster-preview-wrap.is-expanded {
+  max-height: none;
+}
+
+.poster-preview {
+  display: block;
+  width: 100%;
+}
+
+.poster-expand-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+}
+
+.poster-preview-wrap.is-expanded .poster-expand-bar {
+  position: relative;
+}
+
+.poster-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 120rpx;
+  background: linear-gradient(180deg, rgba(255, 253, 248, 0), rgba(255, 253, 248, 0.96));
+  pointer-events: none;
+}
+
+.poster-expand-toggle {
+  display: block;
+  margin: 0;
+  padding: 18rpx 20rpx 22rpx;
+  background: rgba(255, 253, 248, 0.96);
+  text-align: center;
 }
 
 .poster-placeholder {
@@ -191,16 +390,6 @@
   height: 600px;
   pointer-events: none;
   opacity: 0;
-}
-
-.card-body {
-  margin-top: 28rpx;
-  color: #34271f;
-  font-size: 32rpx;
-  line-height: 1.75;
-  text-align: left;
-  white-space: pre-wrap;
-  width: 100%;
 }
 
 .card-footer {

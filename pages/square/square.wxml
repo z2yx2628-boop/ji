@@ -9,7 +9,7 @@
   />
   <view class="page-veil" aria-hidden="true"></view>
 
-  <view class="page page-square">
+  <view class="page page-square {{fontClass}}">
     <app-nav title="记忆广场"></app-nav>
 
     <text class="lead">听听大家留下的北京故事</text>

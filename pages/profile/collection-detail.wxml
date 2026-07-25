@@ -1,0 +1,77 @@
+<view class="page page-collection-detail {{fontClass}}">
+  <view wx:if="{{loading}}" class="quiet-state">
+    <text>正在打开合集…</text>
+  </view>
+
+  <block wx:else>
+    <view class="header" wx:if="{{!editing}}">
+      <text class="title">{{title}}</text>
+      <text class="desc" wx:if="{{description}}">{{description}}</text>
+      <text class="meta">已收纳 {{memoryCount}} 条记忆</text>
+      <view class="action-row">
+        <button class="ghost-mini" bindtap="goAddMemories">添加记忆</button>
+        <button
+          class="ghost-mini emphasize"
+          bindtap="goDiary"
+          wx:if="{{memoryCount > 0}}"
+        >生成日记长文</button>
+        <button class="ghost-mini" bindtap="startEdit">编辑</button>
+        <button class="ghost-mini danger" bindtap="deleteCollection">删除合集</button>
+      </view>
+    </view>
+
+    <view class="edit-block" wx:else>
+      <text class="sheet-title">编辑合集</text>
+      <input
+        class="sheet-input"
+        maxlength="40"
+        value="{{editTitle}}"
+        bindinput="onEditTitleInput"
+      />
+      <textarea
+        class="sheet-textarea"
+        maxlength="120"
+        value="{{editDesc}}"
+        bindinput="onEditDescInput"
+      />
+      <view class="sheet-actions">
+        <button class="ghost-button sheet-btn" bindtap="cancelEdit">取消</button>
+        <button
+          class="primary-button sheet-btn"
+          bindtap="saveEdit"
+          loading="{{saving}}"
+        >保存</button>
+      </view>
+    </view>
+
+    <view wx:if="{{!memories.length}}" class="quiet-state">
+      <text class="quiet-title">合集还是空的</text>
+      <text class="quiet-desc">把相关记忆挑进来，慢慢成册</text>
+      <button class="primary-button quiet-btn" bindtap="goAddMemories">添加记忆</button>
+    </view>
+
+    <view wx:else class="memory-list">
+      <view
+        class="memory-row"
+        wx:for="{{memories}}"
+        wx:key="id"
+      >
+        <view
+          class="memory-main"
+          data-id="{{item.id}}"
+          bindtap="openDetail"
+        >
+          <view class="memory-top">
+            <text class="memory-place">{{item.landmark_name}}</text>
+          </view>
+          <text class="memory-excerpt">{{item.excerpt || item.polished_text || item.raw_text}}</text>
+        </view>
+        <text
+          class="memory-remove"
+          data-id="{{item.id}}"
+          catchtap="removeMemory"
+        >移出</text>
+      </view>
+    </view>
+  </block>
+</view>

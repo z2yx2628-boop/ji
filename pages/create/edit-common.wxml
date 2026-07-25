@@ -6,7 +6,7 @@
     aria-hidden="true"
   />
 
-  <view class="page page-edit">
+  <view class="page page-edit {{fontClass}}">
     <text class="page-title">调整我的常用</text>
     <text class="page-subtitle">点一下选中或取消，选好后按下方「保存」</text>
 

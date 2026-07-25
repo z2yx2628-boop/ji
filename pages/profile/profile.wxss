@@ -292,32 +292,6 @@ page {
   color: #fffdf8;
 }
 
-.page-profile.font-large .identity-name,
-.page-profile.font-large .memory-place,
-.page-profile.font-large .menu-label,
-.page-profile.font-large .block-title {
-  font-size: 1.12em;
-}
-
-.page-profile.font-large .identity-meta,
-.page-profile.font-large .memory-excerpt,
-.page-profile.font-large .role-item {
-  font-size: 1.1em;
-}
-
-.page-profile.font-xlarge .identity-name,
-.page-profile.font-xlarge .memory-place,
-.page-profile.font-xlarge .menu-label,
-.page-profile.font-xlarge .block-title {
-  font-size: 1.22em;
-}
-
-.page-profile.font-xlarge .identity-meta,
-.page-profile.font-xlarge .memory-excerpt,
-.page-profile.font-xlarge .role-item {
-  font-size: 1.18em;
-}
-
 .memory-block {
   margin-top: 36rpx;
 }
@@ -428,6 +402,18 @@ page {
   line-height: 1.5;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+}
+
+.memory-delete {
+  flex: none;
+  padding: 10rpx 16rpx;
+  border: 2rpx solid rgba(180, 35, 24, 0.28);
+  border-radius: 12rpx;
+  background: rgba(180, 35, 24, 0.06);
+  color: #b42318;
+  font-size: 24rpx;
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 .memory-arrow {

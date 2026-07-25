@@ -9,17 +9,19 @@ const {
   updateMyProfile,
 } = require('../../utils/auth')
 const { getRole, getRoleConfig, setRole, can } = require('../../utils/role')
+const {
+  FONT_LABELS,
+  fontClassOf,
+  fontLabelOf,
+  setFontSize,
+  syncFontSizeFromUser,
+} = require('../../utils/fontSize')
+const fontSizeBehavior = require('../../behaviors/fontSize')
 
 const ROLE_LABELS = {
   senior: '我是长辈',
   family: '我来协助长辈',
   visitor: '我先看看',
-}
-
-const FONT_LABELS = {
-  normal: '标准',
-  large: '较大',
-  xlarge: '更大',
 }
 
 function makeAvatarChar(userInfo) {
@@ -43,26 +45,6 @@ function resolveMediaUrl(url) {
   return url
 }
 
-function fontClassOf(size) {
-  if (size === 'large') {
-    return 'font-large'
-  }
-  if (size === 'xlarge') {
-    return 'font-xlarge'
-  }
-  return ''
-}
-
-function applyFontPreference(size) {
-  const next = FONT_LABELS[size] ? size : 'normal'
-  wx.setStorageSync('fontSize', next)
-  const app = getApp()
-  if (app && app.globalData) {
-    app.globalData.fontSize = next
-  }
-  return next
-}
-
 function decorateMemoryItem(item) {
   const text = item.polished_text || item.raw_text || ''
   const excerpt = text.length > 48 ? `${text.slice(0, 48)}…` : text
@@ -73,6 +55,8 @@ function decorateMemoryItem(item) {
 }
 
 Page({
+  behaviors: [fontSizeBehavior],
+
   data: {
     isLoggedIn: false,
     userInfo: null,
@@ -92,11 +76,12 @@ Page({
     editingFont: false,
     fontSize: 'normal',
     fontLabel: '标准',
-    fontClass: '',
+    fontClass: 'font-normal',
     roleHints: [],
     canManageCommon: true,
     canAssistTools: false,
     showRecordEntry: true,
+    deletingMemoryId: null,
   },
 
   onShow() {
@@ -121,11 +106,7 @@ Page({
     const userInfo = getUserInfo()
     const roleUi = this.applyRoleUi(userRole)
     const preferred = (getRoleConfig(userRole).preferFontSize) || 'normal'
-    const fontSize = applyFontPreference(
-      (userInfo && userInfo.font_size)
-        || wx.getStorageSync('fontSize')
-        || preferred
-    )
+    const fontSize = syncFontSizeFromUser(userInfo, preferred)
 
     this.setData({
       isLoggedIn: loggedIn,
@@ -135,7 +116,7 @@ Page({
       ...roleUi,
       nickDraft: (userInfo && userInfo.nick_name) || '',
       fontSize,
-      fontLabel: FONT_LABELS[fontSize] || '标准',
+      fontLabel: fontLabelOf(fontSize),
       fontClass: fontClassOf(fontSize),
     })
 
@@ -191,9 +172,7 @@ Page({
         }
       })
       const userInfo = getUserInfo()
-      const fontSize = applyFontPreference(
-        (userInfo && userInfo.font_size) || this.data.fontSize || 'normal'
-      )
+      const fontSize = syncFontSizeFromUser(userInfo, this.data.fontSize || 'normal')
 
       this.setData({
         list,
@@ -204,7 +183,7 @@ Page({
         avatarChar: makeAvatarChar(userInfo),
         avatarDisplayUrl: resolveMediaUrl((userInfo && userInfo.avatar_url) || ''),
         fontSize,
-        fontLabel: FONT_LABELS[fontSize] || '标准',
+        fontLabel: fontLabelOf(fontSize),
         fontClass: fontClassOf(fontSize),
         isLoggedIn: true,
         loading: false,
@@ -488,10 +467,10 @@ Page({
     }
 
     const prev = this.data.fontSize
-    applyFontPreference(size)
+    setFontSize(size)
     this.setData({
       fontSize: size,
-      fontLabel: FONT_LABELS[size],
+      fontLabel: fontLabelOf(size),
       fontClass: fontClassOf(size),
     })
 
@@ -503,14 +482,14 @@ Page({
         userInfo: user,
       })
       wx.showToast({
-        title: `已设为${FONT_LABELS[size]}`,
+        title: `已设为${fontLabelOf(size)}（全小程序生效）`,
         icon: 'none',
       })
     } catch (error) {
-      applyFontPreference(prev)
+      setFontSize(prev)
       this.setData({
         fontSize: prev,
-        fontLabel: FONT_LABELS[prev] || '标准',
+        fontLabel: fontLabelOf(prev),
         fontClass: fontClassOf(prev),
       })
       wx.showToast({
@@ -526,6 +505,26 @@ Page({
     })
   },
 
+  goAnthology() {
+    wx.navigateTo({
+      url: '/pages/profile/anthology',
+    })
+  },
+
+  goOnboardingHome() {
+    wx.navigateTo({
+      url: '/pages/index/index',
+      fail: () => {
+        wx.redirectTo({
+          url: '/pages/index/index',
+          fail: () => {
+            wx.showToast({ title: '无法打开身份页', icon: 'none' })
+          },
+        })
+      },
+    })
+  },
+
   goCommonLandmarks() {
     wx.navigateTo({
       url: '/pages/create/edit-common',
@@ -537,6 +536,67 @@ Page({
     wx.navigateTo({
       url: `/pages/memory/detail?id=${id}`,
     })
+  },
+
+  async deleteMemory(event) {
+    const id = Number(event.currentTarget.dataset.id)
+    if (!id || this.data.deletingMemoryId) {
+      return
+    }
+
+    const confirmed = await new Promise((resolve) => {
+      wx.showModal({
+        title: '删除记忆',
+        content: '删除后不可恢复，相关留言、点赞和收藏也会一并清除。确定删除吗？',
+        confirmText: '删除',
+        confirmColor: '#b42318',
+        success(res) {
+          resolve(Boolean(res.confirm))
+        },
+        fail() {
+          resolve(false)
+        },
+      })
+    })
+    if (!confirmed) {
+      return
+    }
+
+    this.setData({ deletingMemoryId: id })
+    try {
+      await ensureLogin()
+      await request({
+        url: `/memories/${id}`,
+        method: 'DELETE',
+      })
+
+      const list = (this.data.list || []).filter((item) => Number(item.id) !== id)
+      const removed = (this.data.list || []).find((item) => Number(item.id) === id)
+      let publicCount = Number(this.data.publicCount) || 0
+      let privateCount = Number(this.data.privateCount) || 0
+      if (removed) {
+        if (removed.visibility === 'public') {
+          publicCount = Math.max(0, publicCount - 1)
+        } else {
+          privateCount = Math.max(0, privateCount - 1)
+        }
+      }
+
+      this.setData({
+        list,
+        total: Math.max(0, (Number(this.data.total) || 0) - 1),
+        publicCount,
+        privateCount,
+        deletingMemoryId: null,
+      })
+      wx.showToast({ title: '已删除', icon: 'success' })
+    } catch (error) {
+      this.setData({ deletingMemoryId: null })
+      wx.showToast({
+        title: error.message || '删除失败',
+        icon: 'none',
+      })
+    }
   },
 
   goCreate() {
@@ -558,14 +618,14 @@ Page({
     }
 
     const config = setRole(role)
-    const fontSize = applyFontPreference(
+    const fontSize = setFontSize(
       wx.getStorageSync('fontSize') || config.preferFontSize || 'normal'
     )
 
     this.setData({
       ...this.applyRoleUi(config.id),
       fontSize,
-      fontLabel: FONT_LABELS[fontSize] || '标准',
+      fontLabel: fontLabelOf(fontSize),
       fontClass: fontClassOf(fontSize),
     })
 

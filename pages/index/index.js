@@ -38,6 +38,16 @@ Page({
     }
   },
 
+  onShow() {
+    // 从「我的」再次进入时，确保页面可交互
+    const savedRole = wx.getStorageSync('userRole') || this.data.selectedRole || ''
+    const privacyAgreed = !!wx.getStorageSync('privacyAgreed') || this.data.privacyAgreed
+    this.setData({
+      selectedRole: savedRole,
+      privacyAgreed,
+    })
+  },
+
   selectRole(event) {
     this.setData({
       selectedRole: event.currentTarget.dataset.role,

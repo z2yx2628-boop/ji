@@ -1,7 +1,7 @@
 <view class="splash {{leaving ? 'splash-leaving' : ''}}">
   <image
     class="splash-art"
-    src="/assets/images/splash-beijing-memory.jpg"
+    src="/assets/images/splash-cover.jpg"
     mode="aspectFill"
     aria-label="清晨的北京胡同与钟鼓楼水墨景色"
   />
@@ -30,7 +30,7 @@
       bindtap="enterApp"
       disabled="{{!readyToEnter}}"
       hover-class="enter-button-hover"
-      aria-label="进入身份选择页面"
+      aria-label="进入身份选择首页"
     >
       轻触进入
     </button>

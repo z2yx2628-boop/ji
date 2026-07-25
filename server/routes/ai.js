@@ -1,7 +1,12 @@
 const config = require('../config');
 const { authenticate } = require('../middleware/auth');
 const { ok, sendFail } = require('../utils/response');
-const { polishText, shouldUseMockLlm } = require('../services/llm.service');
+const {
+  polishText,
+  shouldUseMockLlm,
+  buildPosterProfile,
+  composeCollectionDiary,
+} = require('../services/llm.service');
 const {
   recognizeLandmark,
   hasBaiduCredentials,
@@ -20,6 +25,11 @@ const {
   hasTtsCredentials,
   synthesizeSpeech,
 } = require('../services/tts.service');
+const {
+  shouldUseMockImage,
+  hasImageCredentials,
+  generatePosterBackground,
+} = require('../services/image.service');
 
 async function aiRoutes(app) {
   app.post('/api/ai/recognize-landmark', {
@@ -83,6 +93,78 @@ async function aiRoutes(app) {
     } catch (error) {
       request.log.error(error);
       return sendFail(reply, -6, '文本润色失败', 500);
+    }
+  });
+
+  app.post('/api/ai/poster-profile', {
+    preHandler: authenticate,
+  }, async (request, reply) => {
+    const body = request.body || {};
+    const text = String(body.rawText || body.polishedText || '').trim();
+    const landmarkName = String(body.landmarkName || '').trim();
+
+    if (!text) {
+      return sendFail(reply, -1, '缺少讲述内容');
+    }
+
+    try {
+      const result = await buildPosterProfile(text, landmarkName);
+      return ok(result);
+    } catch (error) {
+      request.log.error(error);
+      return sendFail(reply, -6, '海报个性化失败', 500);
+    }
+  });
+
+  app.post('/api/ai/collection-diary', {
+    preHandler: authenticate,
+  }, async (request, reply) => {
+    const body = request.body || {};
+    const memories = Array.isArray(body.memories) ? body.memories : [];
+    if (!memories.length) {
+      return sendFail(reply, -1, '请先选择合集记忆');
+    }
+
+    try {
+      const result = await composeCollectionDiary({
+        title: body.title || '',
+        description: body.description || '',
+        memories,
+      });
+      if (!result.diaryText) {
+        return sendFail(reply, -1, result.message || '暂无可生成的日记内容');
+      }
+      return ok(result);
+    } catch (error) {
+      request.log.error(error);
+      return sendFail(reply, -6, error.message || '日记生成失败', 500);
+    }
+  });
+
+  app.post('/api/ai/poster-background', {
+    preHandler: authenticate,
+  }, async (request, reply) => {
+    const body = request.body || {};
+    const text = String(body.rawText || body.polishedText || '').trim();
+    const landmarkName = String(body.landmarkName || '').trim();
+
+    if (!text && !landmarkName) {
+      return sendFail(reply, -1, '缺少讲述内容或地标');
+    }
+
+    try {
+      const result = await generatePosterBackground({
+        rawText: text,
+        landmarkName,
+        decade: body.decade || '',
+        goldenQuote: body.goldenQuote || '',
+        moodTags: Array.isArray(body.moodTags) ? body.moodTags : [],
+        size: body.size || '928*1664',
+      });
+      return ok(result);
+    } catch (error) {
+      request.log.error(error);
+      return sendFail(reply, -6, error.message || 'AI 生图失败', 500);
     }
   });
 
@@ -212,6 +294,12 @@ async function aiRoutes(app) {
       provider: shouldUseMockTts() ? 'mock' : 'dashscope',
       model: config.dashscope.ttsModel,
       voice: config.dashscope.ttsVoice,
+    },
+    image: {
+      hasCredentials: hasImageCredentials(),
+      usingMock: shouldUseMockImage(),
+      provider: shouldUseMockImage() ? 'mock' : 'dashscope',
+      model: config.dashscope.imageModel || 'qwen-image-plus',
     },
   }));
 }

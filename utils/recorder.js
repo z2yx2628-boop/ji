@@ -129,6 +129,8 @@ function ensureRecordAuth() {
 
 function start(options = {}) {
   const manager = getManager()
+  // 乐观标记：部分机型 onStart 回调偏晚，避免「结束」时 isRecording 仍为 false
+  isRecording = true
   manager.start({
     ...RECORD_OPTIONS,
     ...options,
@@ -143,11 +145,14 @@ function pause() {
 }
 
 function resume() {
+  isRecording = true
   getManager().resume()
 }
 
 function stop() {
-  if (!isRecording) {
+  const wasRecording = isRecording
+  isRecording = false
+  if (!wasRecording) {
     return false
   }
   try {
@@ -155,7 +160,6 @@ function stop() {
     return true
   } catch (error) {
     console.error('[recorder] stop failed', error)
-    isRecording = false
     return false
   }
 }

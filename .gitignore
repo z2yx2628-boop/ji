@@ -19,3 +19,7 @@ server/uploads/
 # 当前电脑的微信开发者工具私有设置
 project.private.config.json
 
+# 图片压缩/开发者工具误索引的临时文件
+**/*.tmp.jpg
+**/*.tmp.*
+

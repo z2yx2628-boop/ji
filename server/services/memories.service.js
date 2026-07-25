@@ -272,12 +272,119 @@ function getMyMemories(userId, page = 1, size = 20) {
   };
 }
 
+function formatDecadeLabel(decade) {
+  if (!decade || decade === 'unknown') {
+    return '岁月未详';
+  }
+  if (/^\d{4}s$/.test(decade)) {
+    return `${decade.slice(0, 4)}年代`;
+  }
+  return String(decade);
+}
+
+function getAnthology(userId, groupBy = 'decade') {
+  const mode = groupBy === 'landmark' ? 'landmark' : 'decade';
+  const total = countMyMemories.get(userId).total;
+  const list = listMyMemories.all(userId, Math.max(total, 1), 0).map(decorateMemory);
+  const map = new Map();
+
+  list.forEach((item) => {
+    let key = '';
+    let label = '';
+    if (mode === 'landmark') {
+      key = String(item.landmark_id || item.landmark_name || 'unknown');
+      label = String(item.landmark_name || '未命名地标');
+    } else {
+      key = String(item.decade || 'unknown');
+      label = formatDecadeLabel(key);
+    }
+
+    if (!map.has(key)) {
+      map.set(key, {
+        key,
+        label,
+        count: 0,
+        list: [],
+      });
+    }
+
+    const group = map.get(key);
+    group.count += 1;
+    group.list.push(item);
+  });
+
+  let groups = Array.from(map.values());
+  if (mode === 'decade') {
+    groups.sort((a, b) => {
+      if (a.key === 'unknown') return 1;
+      if (b.key === 'unknown') return -1;
+      return String(b.key).localeCompare(String(a.key));
+    });
+  } else {
+    groups.sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'zh'));
+  }
+
+  return {
+    groupBy: mode,
+    total,
+    groups,
+  };
+}
+
 function likeMemory(id) {
   const result = incrementLikeCount.run(Number(id));
   if (!result.changes) {
     return null;
   }
   return getMemory(Number(id));
+}
+
+function updateMemoryVisibility(userId, memoryId, visibility) {
+  const nextVisibility = visibility === 'public' ? 'public' : 'private';
+  const memory = getMemory(Number(memoryId));
+
+  if (!memory || memory.status === 'blocked') {
+    return { error: '记忆不存在', status: 404 };
+  }
+  if (Number(memory.user_id) !== Number(userId)) {
+    return { error: '只能修改自己的记忆', status: 403 };
+  }
+  if (memory.status !== 'published' && memory.status !== 'draft') {
+    return { error: '当前状态不可修改可见范围', status: 400 };
+  }
+
+  db.prepare(`
+    UPDATE memories
+    SET visibility = ?,
+        updated_at = CURRENT_TIMESTAMP
+    WHERE id = ? AND user_id = ?
+  `).run(nextVisibility, Number(memoryId), Number(userId));
+
+  return getMemory(Number(memoryId));
+}
+
+function deleteMemory(userId, memoryId) {
+  const id = Number(memoryId);
+  const memory = getMemory(id);
+
+  if (!memory || memory.status === 'blocked') {
+    return { error: '记忆不存在', status: 404 };
+  }
+  if (Number(memory.user_id) !== Number(userId)) {
+    return { error: '只能删除自己的记忆', status: 403 };
+  }
+
+  // likes / favorites / comments / audio_segments 已设置 ON DELETE CASCADE
+  const result = db.prepare(`
+    DELETE FROM memories
+    WHERE id = ? AND user_id = ?
+  `).run(id, Number(userId));
+
+  if (!result.changes) {
+    return { error: '删除失败', status: 400 };
+  }
+
+  return { memoryId: id };
 }
 
 function ensureDemoPublicMemories() {
@@ -340,5 +447,8 @@ module.exports = {
   getMemory,
   getPublicMemories,
   getMyMemories,
+  getAnthology,
   likeMemory,
+  updateMemoryVisibility,
+  deleteMemory,
 };

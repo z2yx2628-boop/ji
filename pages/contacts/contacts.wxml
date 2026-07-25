@@ -1,0 +1,272 @@
+<view class="page-shell">
+  <image
+    wx:if="{{bgVisible}}"
+    class="page-background"
+    src="/assets/images/background-profile.jpg"
+    mode="aspectFill"
+    aria-hidden="true"
+    binderror="onBgError"
+  />
+  <view class="page-veil" aria-hidden="true"></view>
+
+  <view class="page page-contacts {{fontClass}}">
+  <view class="header">
+    <text class="header-title">联系人</text>
+    <view class="header-line"></view>
+  </view>
+
+  <view class="search-bar">
+    <input
+      class="search-input"
+      placeholder="搜索联系人/消息"
+      bindinput="onSearch"
+      value="{{searchKey}}"
+    />
+  </view>
+
+  <view class="tab-bar">
+    <view
+      class="tab-item {{activeTab === 'messages' ? 'active' : ''}}"
+      bindtap="onSwitchTab"
+      data-tab="messages"
+    >
+      <text>消息</text>
+      <view class="tab-badge" wx:if="{{unreadTotal > 0}}">
+        {{unreadTotal > 99 ? '99+' : unreadTotal}}
+      </view>
+    </view>
+    <view
+      class="tab-item {{activeTab === 'contacts' ? 'active' : ''}}"
+      bindtap="onSwitchTab"
+      data-tab="contacts"
+    >
+      <text>联系人</text>
+    </view>
+    <view
+      class="tab-item {{activeTab === 'discover' ? 'active' : ''}}"
+      bindtap="onSwitchTab"
+      data-tab="discover"
+    >
+      <text>发现</text>
+    </view>
+  </view>
+
+  <view class="tab-content" wx:if="{{activeTab === 'messages'}}">
+    <view class="session-list" wx:if="{{filteredSessions.length > 0}}">
+      <block wx:for="{{filteredSessions}}" wx:key="id">
+        <!-- 官方助手：固定卡片，不用左滑，避免名字被布局挤没 -->
+        <view
+          class="session-item"
+          wx:if="{{item.isOfficial}}"
+          bindtap="onSessionTap"
+          data-item="{{item}}"
+        >
+          <view class="session-content session-content-static">
+            <view class="avatar-placeholder" style="background-color: #8B4513">
+              <text class="avatar-initial">京</text>
+            </view>
+            <view class="session-info">
+              <view class="session-header">
+                <view class="session-name">京忆城章官方助手</view>
+                <view class="official-tag">官方</view>
+              </view>
+              <view class="session-msg">{{item.lastMessage || '欢迎来到京忆城章，记录你的北京记忆'}}</view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 普通会话：可左滑 -->
+        <view class="session-item" wx:else>
+          <movable-area class="swipe-area">
+            <movable-view
+              class="swipe-content"
+              direction="horizontal"
+              x="{{item.moveX || 0}}"
+              damping="{{40}}"
+              friction="{{2}}"
+              disabled="{{item.swipeDisabled}}"
+              bindchange="onSwipeChange"
+              bindtouchend="onSwipeEnd"
+              data-id="{{item.id}}"
+            >
+              <view class="session-content" bindtap="onSessionTap" data-item="{{item}}">
+                <image
+                  class="session-avatar"
+                  src="{{item.avatarUrl}}"
+                  mode="aspectFill"
+                  wx:if="{{item.avatarUrl}}"
+                  binderror="onAvatarError"
+                  data-index="{{index}}"
+                />
+                <view
+                  class="avatar-placeholder"
+                  wx:else
+                  style="background-color: {{item.avatarColor || '#8B4513'}}"
+                >
+                  <text class="avatar-initial">{{item.avatarInitial || '京'}}</text>
+                </view>
+                <view class="session-info">
+                  <view class="session-header">
+                    <view class="session-name">{{item.nickName || '未知用户'}}</view>
+                    <view class="session-time">{{item.lastMessageTime || ''}}</view>
+                  </view>
+                  <view class="session-footer">
+                    <view class="session-msg">{{item.lastMessage || '暂无消息'}}</view>
+                    <view class="unread-badge" wx:if="{{item.unreadCount > 0 && !item.isMuted}}">
+                      <text class="badge-text">{{item.unreadCount > 99 ? '99+' : item.unreadCount}}</text>
+                    </view>
+                    <view class="muted-icon" wx:if="{{item.isMuted}}">
+                      <text>静音</text>
+                    </view>
+                  </view>
+                </view>
+              </view>
+              <view class="swipe-actions">
+                <view class="swipe-btn mute-btn" bindtap="onToggleMute" data-id="{{item.id}}">
+                  <text class="swipe-btn-text">{{item.isMuted ? '取消静音' : '免打扰'}}</text>
+                </view>
+                <view class="swipe-btn delete-btn" bindtap="onDeleteSession" data-id="{{item.id}}">
+                  <text class="swipe-btn-text">删除</text>
+                </view>
+              </view>
+            </movable-view>
+          </movable-area>
+        </view>
+      </block>
+    </view>
+
+    <view class="empty-state" wx:if="{{filteredSessions.length === 0}}">
+      <text class="empty-title">暂时没有消息</text>
+      <text class="empty-hint">去认识新朋友，开启对话</text>
+      <button class="empty-btn" bindtap="onDiscoverFriends">发现新朋友</button>
+    </view>
+
+    <view class="quick-actions" wx:if="{{filteredSessions.length > 0}}">
+      <view class="quick-btn" bindtap="onNewMessage">
+        <text>新消息</text>
+      </view>
+      <view class="quick-btn" bindtap="onDiscoverFriends">
+        <text>新朋友</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="tab-content" wx:if="{{activeTab === 'contacts'}}">
+    <view class="contact-list" wx:if="{{filteredContacts.length > 0}}">
+      <view
+        class="contact-item"
+        wx:for="{{filteredContacts}}"
+        wx:key="id"
+        bindtap="onContactTap"
+        data-item="{{item}}"
+      >
+        <image
+          class="contact-avatar"
+          src="{{item.avatarUrl}}"
+          mode="aspectFill"
+          wx:if="{{item.avatarUrl}}"
+        />
+        <view
+          class="avatar-placeholder contact-avatar-ph"
+          wx:else
+          style="background-color: {{item.avatarColor || '#8B4513'}}"
+        >
+          <text class="avatar-initial">{{item.avatarInitial || '京'}}</text>
+        </view>
+        <view class="contact-info">
+          <text class="contact-name">{{item.nickName}}</text>
+          <text class="contact-bio">{{item.bioText}}</text>
+        </view>
+        <view class="contact-chat" catchtap="onChatWithContact" data-item="{{item}}">
+          <text class="contact-chat-text">私聊</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty-state" wx:if="{{filteredContacts.length === 0}}">
+      <text class="empty-title">暂无联系人</text>
+      <text class="empty-hint">去「发现」关注感兴趣的用户</text>
+      <button class="empty-btn" bindtap="onDiscoverFriends">去发现</button>
+    </view>
+  </view>
+
+  <view class="tab-content" wx:if="{{activeTab === 'discover'}}">
+    <view class="discover-section">
+      <view class="discover-header">
+        <text class="discover-title">发现新朋友</text>
+        <text class="discover-subtitle">根据地标偏好与简介推荐</text>
+      </view>
+
+      <view class="discover-list" wx:if="{{filteredRecommendedUsers.length > 0}}">
+        <view class="discover-item" wx:for="{{filteredRecommendedUsers}}" wx:key="id">
+          <view class="discover-main">
+            <image
+              class="discover-avatar"
+              src="{{item.avatarUrl}}"
+              mode="aspectFill"
+              wx:if="{{item.avatarUrl}}"
+            />
+            <view
+              class="avatar-placeholder discover-avatar-ph"
+              wx:else
+              style="background-color: {{item.avatarColor || '#8B4513'}}"
+            >
+              <text class="avatar-initial">{{item.avatarInitial || '京'}}</text>
+            </view>
+            <view class="discover-info">
+              <view class="discover-name-row">
+                <view class="discover-name">{{item.nickName || '未知用户'}}</view>
+                <view class="discover-score" wx:if="{{item.matchPercent > 0}}">
+                  {{item.matchPercent}}%
+                </view>
+              </view>
+              <view class="discover-bio">
+                {{item.occupation || item.bio || '京城记忆讲述者'}}
+              </view>
+              <view
+                class="discover-tags"
+                wx:if="{{item.commonLandmarks && item.commonLandmarks.length > 0}}"
+              >
+                <text
+                  class="discover-tag"
+                  wx:for="{{item.commonLandmarks}}"
+                  wx:for-item="landmark"
+                  wx:key="*this"
+                >
+                  {{landmark}}
+                </text>
+              </view>
+            </view>
+          </view>
+
+          <view class="discover-actions">
+            <button
+              class="follow-btn"
+              wx:if="{{!item.isFollowed}}"
+              bindtap="onFollowUser"
+              data-item="{{item}}"
+            >
+              + 关注
+            </button>
+            <view class="followed-text" wx:else>已关注</view>
+            <button class="chat-btn" bindtap="onChatWithUser" data-item="{{item}}">私聊</button>
+          </view>
+        </view>
+      </view>
+
+      <view class="empty-state" wx:if="{{filteredRecommendedUsers.length === 0}}">
+        <text class="empty-title">暂无推荐</text>
+        <text class="empty-hint">多浏览记忆广场，发现志同道合的朋友</text>
+      </view>
+
+      <view
+        class="refresh-btn"
+        wx:if="{{filteredRecommendedUsers.length > 0}}"
+        bindtap="onRefreshRecommendations"
+      >
+        <text>换一批</text>
+      </view>
+    </view>
+  </view>
+  </view>
+</view>

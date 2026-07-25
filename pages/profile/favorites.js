@@ -1,3 +1,4 @@
+const fontSizeBehavior = require('../../behaviors/fontSize')
 const { request } = require('../../utils/request')
 const { ensureLogin } = require('../../utils/auth')
 
@@ -11,6 +12,8 @@ function decorateItem(item) {
 }
 
 Page({
+  behaviors: [fontSizeBehavior],
+
   data: {
     loading: true,
     list: [],

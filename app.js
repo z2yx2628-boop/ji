@@ -1,5 +1,6 @@
 const { getToken, getUserInfo, ensureLogin } = require('./utils/auth')
 const { resolveBackendHost } = require('./utils/backend')
+const { syncFontSizeFromUser, getFontSize } = require('./utils/fontSize')
 
 App({
   globalData: {
@@ -9,6 +10,8 @@ App({
     fontSize: 'normal',
     backendReady: false,
     backendHost: '',
+    // 创作会话中（选地标/录音）：禁止任何路径 reLaunch 回引导入场页
+    inCreateFlow: false,
   },
 
   onLaunch() {
@@ -17,9 +20,7 @@ App({
     this.globalData.userRole = userRole
     this.globalData.token = getToken()
     this.globalData.userInfo = userInfo
-    this.globalData.fontSize = (userInfo && userInfo.font_size)
-      || wx.getStorageSync('fontSize')
-      || 'normal'
+    this.globalData.fontSize = syncFontSizeFromUser(userInfo, getFontSize())
 
     this.bootstrap()
   },
@@ -49,6 +50,7 @@ App({
       if (result) {
         this.globalData.token = result.token
         this.globalData.userInfo = result.user
+        this.globalData.fontSize = syncFontSizeFromUser(result.user, getFontSize())
       }
     } catch (error) {
       console.error('启动初始化失败：', error)

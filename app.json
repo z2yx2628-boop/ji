@@ -8,8 +8,14 @@
     "pages/create/step2-record",
     "pages/create/step3-preview",
     "pages/memory/detail",
+    "pages/contacts/contacts",
+    "pages/chat/chat",
     "pages/profile/profile",
-    "pages/profile/favorites"
+    "pages/profile/favorites",
+    "pages/profile/anthology",
+    "pages/profile/collection-detail",
+    "pages/profile/collection-picker",
+    "pages/profile/collection-diary"
   ],
   "window": {
     "navigationBarTextStyle": "black",
@@ -35,6 +41,12 @@
         "text": "记录记忆",
         "iconPath": "assets/icons/add.png",
         "selectedIconPath": "assets/icons/add-active.png"
+      },
+      {
+        "pagePath": "pages/contacts/contacts",
+        "text": "联系人",
+        "iconPath": "assets/icons/contacts.png",
+        "selectedIconPath": "assets/icons/contacts-active.png"
       },
       {
         "pagePath": "pages/profile/profile",

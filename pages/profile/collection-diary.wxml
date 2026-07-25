@@ -1,0 +1,43 @@
+<view class="page page-diary {{fontClass}}">
+  <view class="header">
+    <text class="title">{{title}}</text>
+    <text class="desc" wx:if="{{description}}">{{description}}</text>
+    <text class="meta">根据 {{memoryCount}} 条记忆整理 · {{wordCount}} 字</text>
+    <text class="meta soft" wx:if="{{mock}}">当前为本地整理结果</text>
+  </view>
+
+  <view wx:if="{{generating && !diaryText}}" class="quiet-state">
+    <text>正在把合集写成一篇日记…</text>
+  </view>
+
+  <view wx:elif="{{!diaryText}}" class="quiet-state">
+    <text class="quiet-title">还没有生成日记</text>
+    <button
+      class="primary-button quiet-btn"
+      bindtap="generateDiary"
+      loading="{{generating}}"
+    >生成日记长文</button>
+  </view>
+
+  <block wx:else>
+    <view class="diary-card">
+      <text class="diary-label">日记正文</text>
+      <text class="diary-body" user-select>{{diaryText}}</text>
+    </view>
+
+    <view class="action-stack">
+      <button
+        class="primary-button"
+        bindtap="exportDiary"
+        loading="{{exporting}}"
+      >一键导出全文</button>
+      <button class="secondary-button" bindtap="copyDiary">复制全文</button>
+      <button class="secondary-button" open-type="share">分享给家人</button>
+      <button
+        class="ghost-button"
+        bindtap="generateDiary"
+        loading="{{generating}}"
+      >重新生成</button>
+    </view>
+  </block>
+</view>
