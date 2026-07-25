@@ -1,15 +1,17 @@
 <view class="app-nav" style="padding-top: {{statusBarHeight}}px;">
   <view class="app-nav-bar" style="height: {{navBarHeight}}px;">
     <view
+      wx:if="{{showBack}}"
       class="back-btn"
       hover-class="back-btn-hover"
-      bindtap="goHome"
+      bindtap="goBack"
       aria-role="button"
-      aria-label="返回身份选择首页"
+      aria-label="返回上一页"
     >
       <text class="back-arrow">‹</text>
-      <text class="back-text">首页</text>
+      <text class="back-text">返回</text>
     </view>
+    <view wx:else class="nav-right"></view>
     <text class="nav-title">{{title}}</text>
     <view class="nav-right"></view>
   </view>

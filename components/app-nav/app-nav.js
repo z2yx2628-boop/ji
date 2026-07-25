@@ -4,12 +4,18 @@ Component({
       type: String,
       value: '京忆城章',
     },
+    /** navigateBack 失败时回落的 Tab 页 */
+    fallbackTab: {
+      type: String,
+      value: '/pages/square/square',
+    },
   },
 
   data: {
     statusBarHeight: 20,
     navBarHeight: 44,
     totalHeight: 64,
+    showBack: false,
   },
 
   lifetimes: {
@@ -25,37 +31,44 @@ Component({
         navBarHeight,
         totalHeight: statusBarHeight + navBarHeight,
       })
+      this.updateBackVisibility()
+    },
+  },
+
+  pageLifetimes: {
+    show() {
+      this.updateBackVisibility()
     },
   },
 
   methods: {
-    goHome() {
-      // 「首页」= 身份选择页 pages/index/index（非 Tab，不能用 switchTab）
-      console.info('[app-nav] goHome -> /pages/index/index')
+    updateBackVisibility() {
       const pages = getCurrentPages()
-      const current = pages[pages.length - 1]
-      const route = (current && current.route) || ''
+      // 仅子页显示返回；四个 Tab 根页不显示，避免误进引导入场/身份页
+      this.setData({
+        showBack: pages.length > 1,
+      })
+    },
 
-      if (route === 'pages/index/index') {
+    goBack() {
+      const pages = getCurrentPages()
+      if (pages.length > 1) {
+        wx.navigateBack({
+          fail: () => this.fallbackToTab(),
+        })
         return
       }
+      // 已在 Tab 根页：停留，绝不 reLaunch 到 splash/index
+    },
 
-      wx.reLaunch({
-        url: '/pages/index/index',
+    fallbackToTab() {
+      const url = this.properties.fallbackTab || '/pages/square/square'
+      wx.switchTab({
+        url,
         fail: () => {
-          wx.redirectTo({
-            url: '/pages/index/index',
-            fail: () => {
-              wx.navigateTo({
-                url: '/pages/index/index',
-                fail: () => {
-                  wx.showToast({
-                    title: '暂时无法打开首页',
-                    icon: 'none',
-                  })
-                },
-              })
-            },
+          wx.showToast({
+            title: '暂时无法返回',
+            icon: 'none',
           })
         },
       })

@@ -9,7 +9,7 @@
   />
 
   <view class="page {{fontClass}}">
-    <app-nav title="记忆详情"></app-nav>
+    <app-nav title="记忆详情" fallback-tab="/pages/square/square"></app-nav>
 
     <view wx:if="{{loading}}" class="empty-state">
       <text class="empty-title">正在打开记忆…</text>
@@ -19,7 +19,7 @@
       <text class="empty-title">暂时无法查看</text>
       <text class="empty-desc">{{error}}</text>
       <button class="secondary-button" bindtap="goSquare">回到记忆广场</button>
-      <button class="secondary-button" bindtap="goHome">返回首页</button>
+      <button class="secondary-button" bindtap="goHome">返回上一页</button>
     </view>
 
     <block wx:else>
@@ -221,7 +221,7 @@
       <view class="detail-footer-actions">
         <button class="footer-action-btn footer-action-primary" bindtap="goCreate">继续记录</button>
         <button class="footer-action-btn" bindtap="goSquare">记忆广场</button>
-        <button class="footer-action-btn" bindtap="goHome">返回首页</button>
+        <button class="footer-action-btn" bindtap="goHome">返回上一页</button>
       </view>
       <button
         wx:if="{{isOwner}}"

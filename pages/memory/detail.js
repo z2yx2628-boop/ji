@@ -761,18 +761,18 @@ Page({
   },
 
   goHome() {
-    // 与 app-nav 一致：回到身份选择首页
-    wx.reLaunch({
-      url: '/pages/index/index',
-      fail: () => {
-        wx.redirectTo({
-          url: '/pages/index/index',
-          fail: () => {
-            wx.showToast({ title: '暂时无法打开首页', icon: 'none' })
-          },
-        })
-      },
-    })
+    // 退出详情：回到上一页（广场/我的等），绝不进 splash / 身份首页
+    const pages = getCurrentPages()
+    if (pages.length > 1) {
+      wx.navigateBack({
+        fail: () => {
+          wx.switchTab({ url: '/pages/square/square' })
+        },
+      })
+      return
+    }
+    wx.switchTab({ url: '/pages/square/square' })
   },
 })
+
 
